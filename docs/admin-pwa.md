@@ -13,7 +13,7 @@ Não há importação de conversas do WhatsApp. O administrador cadastra essas v
 1. Inicie Apache e MySQL no XAMPP. O PHP precisa de `pdo_mysql`, `mbstring` e, para os testes HTTP, `curl`.
 2. Use o banco existente da loja. Para uma instalação nova, siga `docs/xampp-mysql.md` e importe o esquema de usuários antes da configuração administrativa.
 3. Para outro banco, copie `config/database.example.php` para **`config/database.local.php`**, ignorado pelo Git. Preencha host, nome, usuário e senha. Alternativamente use `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` no ambiente do servidor. Sem configuração, o padrão local é `127.0.0.1`, banco `solid`, usuário `root`, senha vazia.
-4. Com o banco existente, execute a migração antes de abrir o painel ou aceitar novos checkouts:
+4. Se o banco ainda não tem o catálogo e as tabelas de administração, siga **Primeiro administrador** abaixo. Esse procedimento cria as tabelas e carrega o catálogo inicial se ele estiver vazio. Se a versão anterior do painel já usa a tabela `orders`, aplique a migração do PWA antes de abrir o painel ou aceitar novos checkouts:
 
 ```powershell
 C:\xampp\php\php.exe -r 'require "config/conexao.php"; database()->exec(file_get_contents("database/sql/admin-pwa.sql"));'
@@ -39,7 +39,9 @@ Se o e-mail já existir, a conta é promovida e a senha atual é preservada. Uma
 
 ## Instalar
 
-Entre no painel, abra **Configurações → Instalar SØLID Admin**. Quando o navegador emite `beforeinstallprompt`, o botão abre o instalador. Caso contrário, a tela apresenta as instruções do navegador. No Safari/iOS: Compartilhar → Adicionar à Tela de Início. Compatibilidade depende do dispositivo.
+Entre no painel e abra **Configurações**. Quando o navegador disponibiliza o instalador, aparece o botão **Instalar aplicativo**. No Chrome ou Edge, procure também a opção de instalação no menu do navegador. No Safari para iPhone ou iPad, use **Compartilhar → Adicionar à Tela de Início**.
+
+No celular, acesse **Configurações → Gerenciar produtos e fotos** para abrir o cadastro de produtos pelo painel.
 
 Em produção é necessário HTTPS; localhost é aceito para desenvolvimento. Um celular acessando o IP HTTP do computador não recebe as mesmas permissões de instalação/notificação de localhost. Publique em HTTPS para testar no celular.
 

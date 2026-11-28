@@ -4,14 +4,24 @@ require_once __DIR__ . '/../api/config.php';
 require_once __DIR__ . '/product-uploads.php';
 
 function catalogImageUrl(string $reference, string $siteRoot): ?string {
+    $reference = trim($reference);
     $path = rawurldecode((string) parse_url($reference, PHP_URL_PATH));
     if (preg_match('~^https?://~i', $reference) && filter_var($reference, FILTER_VALIDATE_URL)) {
         $requestHost = parse_url('http://' . ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST);
         $imageHost = parse_url($reference, PHP_URL_HOST);
-        $uploadPrefix = $siteRoot . '/assets/images/uploads/';
-        if (!$requestHost || strcasecmp($requestHost, $imageHost) !== 0 || !str_starts_with($path, $uploadPrefix)) {
+        $localUpload = preg_match('~/(?:assets/images/uploads/[^/]+|api/product-image\.php)\z~i', $path);
+        if (!$requestHost || strcasecmp($requestHost, $imageHost) !== 0 || !$localUpload) {
             return strtr($reference, ['"' => '%22', "'" => '%27', '<' => '%3C', '>' => '%3E']);
         }
+    }
+
+    if (preg_match('~(?:^|/)api/product-image\.php\z~i', $path)) {
+        parse_str((string) parse_url($reference, PHP_URL_QUERY), $query);
+        $filename = $query['file'] ?? '';
+        if (!is_string($filename) || !isProductUploadFilename($filename)) {
+            return null;
+        }
+        $path = 'assets/images/uploads/' . $filename;
     }
 
     if (!preg_match('~^(?:(?:\.\.?/)*|/(?:[^/]+/)*)assets/images/(products|uploads)/([^./\\\\\x00-\x1F]+\.(?:jpe?g|png|webp|gif))$~iD', $path, $parts)) {
@@ -41,8 +51,8 @@ function catalogImageUrl(string $reference, string $siteRoot): ?string {
         }
     }
 
-    if ($directory === 'uploads' && isProductUploadFilename($filename)) {
-        return productUploadUrl($siteRoot, $filename);
+    if ($directory === 'uploads') {
+        return isProductUploadFilename($filename) ? productUploadUrl($siteRoot, $filename) : null;
     }
 
     return $siteRoot . $assetPath . rawurlencode($filename);
@@ -74,7 +84,7 @@ function catalogBundledProductImages(array $product, string $siteRoot): array {
 function catalogProductImages(array $product, string $siteRoot, array $bundledImages): array {
     $images = [];
     foreach ((array) ($product['images'] ?? []) as $reference) {
-        $url = is_string($reference) ? catalogImageUrl(trim($reference), $siteRoot) : null;
+        $url = is_string($reference) ? catalogImageUrl($reference, $siteRoot) : null;
         if ($url !== null) {
             $images[] = $url;
         }
@@ -88,8 +98,8 @@ function catalogProductImages(array $product, string $siteRoot, array $bundledIm
     return $images ?: [$siteRoot . '/assets/images/logo/logo.png'];
 }
 
-function catalogProducts(string $siteRoot): array {
-    $rows = database()->query('SELECT id, data FROM products WHERE active = 1 ORDER BY id')->fetchAll();
+function catalogProducts(string $siteRoot, ?PDO $db = null): array {
+    $rows = ($db ?? database())->query('SELECT id, data FROM products WHERE active = 1 ORDER BY id')->fetchAll();
     return array_map(function ($row) use ($siteRoot) {
         $item = json_decode($row['data'], true);
         $item['id'] = (int) $row['id'];

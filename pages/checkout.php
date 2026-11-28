@@ -77,7 +77,7 @@
     <script src="../api/catalog.php"></script><script src="../assets/js/products.js?v=all-changes-27"></script>
 <script src="../assets/js/purchase-auth.js?v=delivery-address-12"></script>
 <script src="../assets/js/checkout.js?v=orders-28"></script>
-    <script src="../assets/js/address-lookup.js?v=delivery-address-12"></script><script src="../assets/js/main.js?v=storefront-34"></script>
+    <script src="../assets/js/address-lookup.js?v=delivery-address-12"></script><script src="../assets/js/main.js?v=storefront-35"></script>
     <script src="../assets/js/footer.js"></script>
 <script src="../api/site-content.php"></script></body>
 </html>

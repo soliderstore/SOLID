@@ -5,7 +5,7 @@ const PRODUCT_UPLOAD_DIRECTORY = __DIR__ . '/../assets/images/uploads';
 const PRODUCT_UPLOAD_TYPES = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif'];
 
 function isProductUploadFilename(string $filename): bool {
-    return preg_match('/\A[a-f0-9]{32}\.(?:jpe?g|png|webp|gif)\z/i', $filename) === 1;
+    return preg_match('~\A[^./\\\\:\x00-\x1F\x7F]+\.(?:jpe?g|png|webp|gif)\z~i', $filename) === 1;
 }
 
 function productUploadUrl(string $siteRoot, string $filename): string {

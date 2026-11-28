@@ -2,7 +2,7 @@
 const $=s=>document.querySelector(s), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=c=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(c)/100);
 const options=(o,selected='')=>Object.entries(o).map(([v,t])=>`<option value="${esc(v)}" ${v===selected?'selected':''}>${esc(t)}</option>`).join('');
-let state=null,latest=null,view='dashboard',selectedId=null,loading=false,manualKey=crypto.randomUUID(),installPrompt=null,requestSeq=0;
+let state=null,latest=null,view='dashboard',selectedId=null,loading=false,manualKey='',requestSeq=0;
 function message(text,error=false){const p=document.createElement('p');p.className='notice'+(error?' error':'');p.textContent=text;$('#alerts').prepend(p);while($('#alerts').children.length>5)$('#alerts').lastElementChild.remove();}
 function setView(next){view=next;$('#dashboard').hidden=next!=='dashboard';$('#order-section').hidden=!['dashboard','orders'].includes(next);$('#manual').hidden=next!=='new';$('#settings').hidden=next!=='settings';$('#title').textContent={dashboard:'Visão geral',orders:'Pedidos',new:'Novo pedido',settings:'Configurações'}[next];document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.view===next?'page':'false'));}
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.view==='new')resetManual();setView(b.dataset.view);}));
@@ -15,7 +15,18 @@ async function refresh(){const seq=++requestSeq;try{const params=new URLSearchPa
 function render(){const m=state.metrics;$('#metrics').innerHTML=[['Faturamento pago',money(m.revenue)],['Vendas pagas / hoje',money(m.today)],['Vendas pagas / mês',money(m.month)],['Total de pedidos',m.total],['Pendentes',m.pending],['Em preparação',m.preparing],['Entregues',m.delivered],['Cancelados',m.cancelled],['Pedidos / Site',m.site],['Pedidos / WhatsApp',m.whatsapp]].map(([l,v])=>`<article><span>${l}</span><strong>${esc(v)}</strong></article>`).join('');$('#orders').innerHTML=state.orders.length?state.orders.map(o=>`<button class="order-card" data-id="${o.id}"><span><strong>${esc(o.code)}</strong><small>${esc(o.customer.name)} · ${esc(o.created_at)}</small></span><span>${o.origin==='site'?'Site':'WhatsApp'}<small>Pagamento: ${esc(state.payments[o.payment_status])}</small></span><span><span class="badge ${esc(o.status)}">${esc(state.statuses[o.status]||o.status)}</span></span><strong>${money(o.total_cents)}</strong></button>`).join(''):'<div class="empty">Nenhum pedido encontrado. As compras da loja aparecerão aqui.</div>';$('#orders').querySelectorAll('[data-id]').forEach(b=>b.onclick=async()=>{selectedId=Number(b.dataset.id);$('#detail-content').dataset.revision='';$('#detail').showModal();$('#detail-content').textContent='Carregando detalhes…';await refresh();});}
 const fields={name:'Nome completo',phone:'Telefone / WhatsApp',email:'E-mail (opcional)',address:'Endereço',number:'Número',complement:'Complemento (opcional)',neighborhood:'Bairro (opcional)',zip:'CEP',city:'Cidade',state:'UF',payment:'Forma de pagamento'};
 $('#customer-fields').innerHTML=Object.entries(fields).map(([key,label])=>`<label>${label}<input name="${key}" maxlength="${key==='state'?2:250}" ${['email','complement','neighborhood','number'].includes(key)?'':'required'} ${key==='email'?'type="email"':''}></label>`).join('');
-function resetManual(){if(!state)return;$('#manual-form').reset();$('#manual-form').elements.id.value='';$('#manual-form').elements.revision.value='';$('#manual-title').textContent='Pedido do WhatsApp';$('#items').replaceChildren();manualKey=crypto.randomUUID();addItem();}
+function resetManual(){
+ if(!state)return;
+ const form=$('#manual-form');
+ form.reset();
+ form.elements.id.value='';
+ form.elements.revision.value='';
+ $('#manual-title').textContent='Pedido do WhatsApp';
+ $('#items').replaceChildren();
+ const randomBytes=crypto.getRandomValues(new Uint8Array(16));
+ manualKey=Array.from(randomBytes,byte=>byte.toString(16).padStart(2,'0')).join('');
+ addItem();
+}
 function productImage(src){if(!src)return '';try{const u=new URL(src,location.href);if(u.origin===location.origin||u.protocol==='https:')return u.href;}catch{}return '';}
 function addItem(item=null){const row=document.createElement('div');row.className='item-row';row.innerHTML=`<div class="grid"><label>Produto<select class="product" required><option value="">Selecione</option>${state.products.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></label><label>Tamanho<select class="size" required></select></label><label>Cor<select class="color" required></select></label><label>Quantidade<input class="quantity" type="number" min="1" max="1000" value="1" required></label><label>Unitário (R$)<input class="price" type="number" min="0" max="9999999" step="0.01" required></label></div><div class="item-info"></div><button type="button" class="remove">Remover item</button>`;const select=row.querySelector('.product');const update=()=>{const p=state.products.find(p=>p.id===Number(select.value));row.querySelector('.size').innerHTML=p?options(Object.fromEntries(p.sizes.map(v=>[v,v]))):'';row.querySelector('.color').innerHTML=p?options(Object.fromEntries(p.colors.map(v=>[v,v]))):'';row.querySelector('.price').value=p?p.price:'';row.querySelector('.item-info').innerHTML=p?`<img src="${esc(productImage(p.images[0]))}" alt="${esc(p.name)}"><p>${esc(p.description)}<br>Estoque: ${p.stock}</p>`:'';total();};select.onchange=update;row.querySelector('.remove').onclick=()=>{row.remove();total();};row.addEventListener('input',total);$('#items').append(row);if(item){select.value=item.id;update();row.querySelector('.size').value=item.size;row.querySelector('.color').value=item.color;row.querySelector('.quantity').value=item.quantity;row.querySelector('.price').value=(item.priceCents/100).toFixed(2);}total();}
 function total(){let sum=0;$('#items').querySelectorAll('.item-row').forEach(r=>sum+=Math.round(Number(r.querySelector('.price').value)*100)*Number(r.querySelector('.quantity').value));const f=$('#manual-form');$('#manual-total').textContent='Total: '+money(sum-Math.round(Number(f.elements.discount.value)*100)+Math.round(Number(f.elements.shipping.value)*100));}
@@ -29,7 +40,38 @@ function renderDetail(){const o=state.orders.find(o=>Number(o.id)===selectedId);
 $('#close-detail').onclick=()=>$('#detail').close();$('#detail').addEventListener('close',()=>selectedId=null);
 let debounce;$('#filters').addEventListener('input',()=>{clearTimeout(debounce);debounce=setTimeout(refresh,300);});$('#filters').onsubmit=e=>{e.preventDefault();refresh();};
 $('#export').onclick=()=>{if(!state)return;const safe=v=>{v=String(v??'');if(/^[=+@\-\t\r]/.test(v))v="'"+v;return '"'+v.replaceAll('"','""')+'"';};const rows=[['Pedido','Cliente','Telefone','Origem','Status','Pagamento','Total','Data'],...state.orders.map(o=>[o.code,o.customer.name,o.customer.phone,o.origin,state.statuses[o.status],state.payments[o.payment_status],(o.total_cents/100).toFixed(2),o.created_at])];const url=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(safe).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='solid-pedidos-filtrados.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('#install-help').textContent='Este navegador permite instalar pelo botão acima.';});$('#install').onclick=async()=>{if(installPrompt){await installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;}else $('#install-help').scrollIntoView({block:'center'});};window.addEventListener('appinstalled',()=>{$('#install').hidden=true;$('#install-help').textContent='SØLID Admin instalado.';});
+const installButton=$('#install'),installHelp=$('#install-help'),installStatus=$('#install-status');
+let installPrompt=null;
+function showInstalledApp(){
+ installPrompt=null;
+ installButton.hidden=true;
+ installHelp.hidden=true;
+ installStatus.textContent='SØLID Admin instalado.';
+}
+if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true){
+ showInstalledApp();
+}else{
+ window.addEventListener('beforeinstallprompt',event=>{
+  event.preventDefault();
+  installPrompt=event;
+  installButton.hidden=false;
+ });
+ window.addEventListener('appinstalled',showInstalledApp);
+}
+installButton.addEventListener('click',async()=>{
+ if(!installPrompt)return;
+ const prompt=installPrompt;
+ installPrompt=null;
+ installButton.disabled=true;
+ try{
+  await prompt.prompt();
+ }catch{
+  installStatus.textContent='O navegador não abriu o instalador. Use as opções abaixo.';
+ }finally{
+  installButton.disabled=false;
+  installButton.hidden=!installPrompt;
+ }
+});
 $('#notify').onclick=async()=>{if(!('Notification'in window)||!('serviceWorker'in navigator)){message('Este navegador não oferece alertas compatíveis. Use os avisos dentro do painel.');return;}try{const result=await Notification.requestPermission();message(result==='granted'?'Alertas autorizados com o painel aberto.':'Permissão não concedida. Os avisos continuam dentro do painel.');}catch{message('O navegador não permitiu ativar os alertas.',true);}};
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>message('Instalação indisponível. Verifique HTTPS e suporte do navegador.',true));
 setView('dashboard');refresh();setInterval(()=>{if(!document.hidden)refresh();},10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});

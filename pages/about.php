@@ -45,7 +45,7 @@
         <section class="about-cta"><div class="container"><h2 data-site-edit="about-31">Faça parte da SØLID.</h2><a href="shop.php" class="btn-primary" data-site-edit="about-32">Conheça a coleção</a></div></section>
     </main>
     <footer class="footer"></footer>
-    <script src="../assets/js/main.js?v=storefront-34"></script>
+    <script src="../assets/js/main.js?v=storefront-35"></script>
     <script src="../assets/js/footer.js"></script>
 <script src="../api/site-content.php"></script></body>
 </html>

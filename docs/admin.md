@@ -7,7 +7,8 @@ No ambiente local, `cw42164@gmail.com` é administrador e mantém sua senha ante
 ## Painel
 
 - Produtos: criar, editar nome, descrição, categoria, SKU, preço, estoque, tamanhos, cores e imagens; destacar na página inicial ou ocultar da loja.
-- Imagens: selecione várias fotos diretamente do computador. O servidor aceita JPG, PNG, WebP e GIF, verifica o conteúdo e salva os arquivos com nomes aleatórios em `assets/images/uploads/`. Ao editar, marque as fotos que deseja manter. Os limites de envio do PHP aparecem no painel. Faça backup dessa pasta junto com o banco.
+- Imagens: selecione várias fotos diretamente do computador. O servidor aceita JPG, PNG, WebP e GIF, verifica o conteúdo e salva os arquivos com nomes aleatórios em `assets/images/uploads/`. O PHP precisa ter permissão de leitura e escrita nessa pasta. Ao editar, marque as fotos que deseja manter. Os limites de envio do PHP aparecem no painel.
+- Ao mover ou restaurar a loja, copie `assets/images/uploads/` junto com o banco. Se o painel indicar que um arquivo está indisponível, restaure-o do backup ou substitua a foto no produto.
 - Conteúdo: escolha página, área e novo texto, imagem ou destino de link. Existem três linhas vazias para novas personalizações; depois de salvar, novas linhas ficam disponíveis. Marque “Restaurar original” para desfazer uma alteração.
 - Avisos: mensagem exibida nas páginas públicas; campo vazio remove o aviso.
 - Atividade: alterações administrativas e novos cadastros.

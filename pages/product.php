@@ -111,7 +111,7 @@
 
     <script src="../assets/js/product.js?v=gallery-images-1"></script>
     <script src="../assets/js/product-experience.js?v=gallery-images-1"></script>
-    <script src="../assets/js/main.js?v=storefront-34"></script>
+    <script src="../assets/js/main.js?v=storefront-35"></script>
     <script src="../assets/js/footer.js"></script>
 
 <script src="../api/site-content.php"></script></body>

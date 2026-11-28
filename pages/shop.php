@@ -200,7 +200,7 @@
 <script src="../api/catalog.php"></script><script src="../assets/js/products.js?v=all-changes-27"></script>
 <script src="../assets/js/shop.js?v=catalog-images-2"></script>
 <script src="../assets/js/newsletter.js"></script>
-<script src="../assets/js/main.js?v=storefront-34"></script>
+<script src="../assets/js/main.js?v=storefront-35"></script>
 <script src="../assets/js/footer.js"></script>
 
 <script src="../api/site-content.php"></script></body>

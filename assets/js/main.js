@@ -1,9 +1,7 @@
+const storefrontRoot = new URL("../../", document.currentScript.src).pathname;
+
 document.addEventListener("DOMContentLoaded", () => {
-    // Em XAMPP o projeto abre em /SOLID/. No InfinityFree ele abre na raiz.
-    // Nunca usamos C:\\xampp\\... como link: isso é um caminho do computador, não uma URL.
-    const isLocalServer = ["localhost", "127.0.0.1"].includes(window.location.hostname);
-    const projectRoot = isLocalServer ? "/SOLID/" : "/";
-    const pageUrl = page => page === "index" ? projectRoot : `${projectRoot}pages/${page}.php`;
+    const pageUrl = page => page === "index" ? storefrontRoot : `${storefrontRoot}pages/${page}.php`;
     let header = document.querySelector(".header");
 
     if (!header) {
