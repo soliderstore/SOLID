@@ -2,12 +2,10 @@
 
 1. Crie um banco MySQL no painel do InfinityFree.
 2. No phpMyAdmin do banco criado, selecione o banco e importe o arquivo `database/sql/infinityfree-users.sql`.
-3. O `config/conexao.php` já possui a conexão do InfinityFree e alterna automaticamente entre hospedagem e XAMPP local. Confirme no painel se o nome do banco é `if0_42686991_solid`.
-4. Envie todos os arquivos do projeto para a pasta `htdocs` da hospedagem.
+3. No painel **MySQL Databases**, confira o host e o nome do banco configurados em `config/database.local.php`. A senha MySQL é a senha da conta de hospedagem.
+4. Envie os arquivos do site para `htdocs`, incluindo o `.htaccess`. Envie também `config/database.local.php` para `htdocs/config/` pelo gerenciador de arquivos ou FTP, pois o Git ignora esse arquivo.
 5. Acesse o domínio pelo arquivo `index.php`.
 
 O arquivo `.htaccess` já redireciona as páginas antigas `.html` para as versões `.php`.
 
-O domínio `solid.free.je` e a conta de hospedagem não são credenciais MySQL. Para concluir a conexão, copie na área **MySQL Databases** do InfinityFree: host MySQL, nome do banco, usuário e senha.
-
-Importante: não publique as credenciais reais em repositórios públicos. Se o código estiver no GitHub, mantenha `config/conexao.php` fora do repositório ou use uma cópia com dados fictícios.
+O perfil do InfinityFree é ativado quando o projeto está dentro do diretório da conta de hospedagem. No XAMPP, `config/conexao.php` usa os padrões locais ou as variáveis `DB_HOST`, `DB_NAME`, `DB_USER` e `DB_PASSWORD`.

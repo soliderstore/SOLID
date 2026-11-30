@@ -2,6 +2,7 @@ Options -MultiViews
 DirectoryIndex index.php
 RewriteEngine On
 
+RewriteRule ^config/database\.local\.php(?:/|$) - [F,NC,L]
 RewriteRule ^$ index.php [L]
 RewriteRule ^index\.html$ index.php [R=302,L]
 RewriteRule ^pages/(.+)\.html$ pages/$1.php [R=302,L]

@@ -5,10 +5,10 @@
 3. Clique em **Importar** e selecione o arquivo `database/sql/solid.sql`.
 4. Abra o projeto por `http://localhost/SOLID/`.
 
-Para uso local, copie `config/conexao.xampp.example.php` como `config/conexao.php`:
+O `config/conexao.php` já usa os padrões do XAMPP:
 
 - Banco: `solid`
 - Usuário: `root`
 - Senha: vazia
 
-Se o seu MySQL usar outra senha, atualize a constante `DB_PASSWORD` em `config/conexao.php`.
+Se o seu MySQL usar outra senha, defina a variável de ambiente `DB_PASSWORD`.
