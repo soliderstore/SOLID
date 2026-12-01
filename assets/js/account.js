@@ -1,4 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
+    const { formatCpf, formatPhone, formatZip } = solidFormFormat;
     const accountKey = "solid-account";
     const sessionKey = "solid-session";
     const apiUrl = "../api/account.php";
@@ -49,13 +50,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    function formatPhone(value) {
-        const digits = value.replace(/\D/g, "").slice(0, 11);
-        if (digits.length <= 2) return digits ? `(${digits}` : "";
-        if (digits.length <= 7) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
-        return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
-    }
-
     const googleParams = new URLSearchParams(window.location.search);
     const next = googleParams.get("next");
     const destination = next === "checkout" ? "checkout.php" : "profile.php";
@@ -92,13 +86,6 @@ document.addEventListener("DOMContentLoaded", () => {
         root.querySelectorAll("[data-cpf]").forEach(input => {
             input.disabled = false;
             input.readOnly = false;
-            const formatCpf = value => {
-                const digits = value.replace(/\D/g, '').slice(0, 11);
-                return digits.slice(0, 3)
-                    + (digits.length > 3 ? '.' + digits.slice(3, 6) : '')
-                    + (digits.length > 6 ? '.' + digits.slice(6, 9) : '')
-                    + (digits.length > 9 ? '-' + digits.slice(9, 11) : '');
-            };
             const mask = () => {
                 const position = input.selectionStart ?? input.value.length;
                 const digitCount = input.value.slice(0, position).replace(/\D/g, '').length;
@@ -115,7 +102,7 @@ document.addEventListener("DOMContentLoaded", () => {
             mask();
         });
         root.querySelectorAll("[data-phone]").forEach(input => input.addEventListener("input", () => { input.value = formatPhone(input.value); }));
-        root.querySelectorAll("[data-zip]").forEach(input => input.addEventListener("input", () => { input.value = input.value.replace(/\D/g, "").slice(0, 8).replace(/(\d{5})(\d)/, "$1-$2"); }));
+        root.querySelectorAll("[data-zip]").forEach(input => input.addEventListener("input", () => { input.value = formatZip(input.value); }));
     }
 
     function readImage(input) {

@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/../lib/storefront-layout.php'; ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
 
@@ -11,7 +12,7 @@
 
     <link rel="stylesheet" href="../assets/css/reset.css">
     <link rel="stylesheet" href="../assets/css/variables.css">
-    <link rel="stylesheet" href="../assets/css/style.css?v=storefront-34">
+    <link rel="stylesheet" href="../assets/css/style.css?v=storefront-37">
     <link rel="stylesheet" href="../assets/css/responsive.css">
     <link rel="stylesheet" href="../assets/css/pages/collections.css">
 
@@ -359,9 +360,6 @@
 
 <script src="../assets/js/collections.js"></script>
 <script src="../assets/js/newsletter.js"></script>
-<script src="../assets/js/main.js?v=storefront-36"></script>
-<script src="../assets/js/footer.js"></script>
-
-<script src="../api/site-content.php"></script></body>
+<?php renderStorefrontScripts(); ?></body>
 
 </html>

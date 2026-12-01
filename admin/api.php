@@ -3,16 +3,20 @@ declare(strict_types=1);
 session_start(['cookie_httponly'=>true,'cookie_samesite'=>'Lax']);
 header('Cache-Control: no-store, private');header('Content-Type: application/json; charset=utf-8');header('X-Content-Type-Options: nosniff');
 require __DIR__.'/../lib/catalog.php';require __DIR__.'/../lib/admin-orders.php';
-function respond(array $v,int $status=200): never {http_response_code($status);echo json_encode($v,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);exit;}
+require_once __DIR__ . '/../lib/http-response.php';
+
+function respond(array $payload, int $status = 200): never
+{
+    sendJsonResponse($payload, $status, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+}
+
 try{
  $actor = (int)($_SESSION['user_id'] ?? 0);
  if ($actor === 0) respond(['ok' => false, 'message' => 'Entre com uma conta administrativa.'], 403);
  $db = database();
  try {
      adminActor($db, $actor);
- } catch (PDOException $error) {
-     throw $error;
- } catch (RuntimeException $error) {
+ } catch (AdminAccessDenied $error) {
      respond(['ok' => false, 'message' => 'Entre com uma conta administrativa e conclua a troca de senha.'], 403);
  }
  $_SESSION['admin_csrf']??=bin2hex(random_bytes(32));$token=$_SESSION['admin_csrf'];session_write_close();

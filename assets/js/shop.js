@@ -41,7 +41,7 @@ if (container && visibleProducts.length > 0) {
 
                     <p class="card-price">
 
-                        ${product.price.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+                        ${solidProducts.formatPrice(product.price)}
 
                     </p>
 

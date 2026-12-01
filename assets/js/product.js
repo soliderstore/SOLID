@@ -41,7 +41,7 @@ if (!container) {
 
                 <h2>
 
-                    ${product.price.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+                    ${solidProducts.formatPrice(product.price)}
 
                 </h2>
 
@@ -102,13 +102,7 @@ if (addWishlistButton) {
 
         const size = document.getElementById("size").value;
         const color = document.getElementById("color").value;
-        let wishlist;
-
-        try {
-            wishlist = JSON.parse(localStorage.getItem("solid-wishlist")) || [];
-        } catch {
-            wishlist = [];
-        }
+        const wishlist = solidProducts.getWishlist();
 
         const alreadySaved = wishlist.some(item => item.id === product.id);
 
@@ -121,7 +115,7 @@ if (addWishlistButton) {
                 size,
                 color
             });
-            localStorage.setItem("solid-wishlist", JSON.stringify(wishlist));
+            solidProducts.saveWishlist(wishlist);
         }
 
         addWishlistButton.innerHTML = '<i class="fa-solid fa-heart"></i> Produto favoritado';
@@ -142,49 +136,14 @@ if (addCartButton) {
 
         const color = document.getElementById("color").value;
 
-        let cart = JSON.parse(localStorage.getItem("solid-cart")) || [];
-
-        const existingProduct = cart.find(item =>
-
-            item.id === product.id &&
-            item.size === size &&
-            item.color === color
-
-        );
-
-        if (existingProduct) {
-
-            existingProduct.quantity++;
-
-        } else {
-
-            cart.push({
-
-                id: product.id,
-
-                name: product.name,
-
-                price: product.price,
-
-                image: product.images[0],
-
-                size: size,
-
-                color: color,
-
-                quantity: 1
-
-            });
-
-        }
-
-        localStorage.setItem(
-
-            "solid-cart",
-
-            JSON.stringify(cart)
-
-        );
+        solidProducts.addToCart({
+            id: product.id,
+            name: product.name,
+            price: product.price,
+            image: product.images[0],
+            size,
+            color
+        });
 
         addCartButton.innerHTML = "✔ Produto Adicionado";
 

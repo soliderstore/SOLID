@@ -218,14 +218,7 @@
 
 }
 
-.filter-btn:hover{
-
-    background:white;
-
-    color:black;
-
-}
-
+.filter-btn:hover,
 .filter-btn.active{
 
     background:white;
@@ -818,14 +811,7 @@
 
     }
 
-    .collections-left{
-
-        text-align:center;
-
-        align-items:center;
-
-    }
-
+    .collections-left,
     .featured-content{
 
         text-align:center;
@@ -888,12 +874,7 @@
 
 @media(max-width:600px){
 
-    .collections-grid{
-
-        grid-template-columns:1fr;
-
-    }
-
+    .collections-grid,
     .collection-stats .container{
 
         grid-template-columns:1fr;

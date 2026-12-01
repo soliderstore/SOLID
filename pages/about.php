@@ -1,21 +1,11 @@
+<?php require_once __DIR__ . '/../lib/storefront-layout.php'; ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sobre | SØLID</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-    <link rel="stylesheet" href="../assets/css/style.css?v=storefront-34">
+<?php renderStorefrontHead('Sobre | SØLID'); ?>
 </head>
 <body>
-    <header class="header"><div class="container">
-        <a href="../index.php" class="logo" data-site-edit="about-1"><span data-site-edit="about-2">SØLID</span></a>
-        <nav class="menu"><a href="../index.php" data-site-edit="about-3">Home</a><a href="shop.php" data-site-edit="about-4">Shop</a><a href="collections.php" data-site-edit="about-5">Coleções</a><a href="about.php" data-site-edit="about-6">Sobre</a><a href="contact.php" data-site-edit="about-7">Contato</a></nav>
-        <div class="actions"><a href="wishlist.php" aria-label="Favoritos"><i class="fa-regular fa-heart"></i></a><a href="cart.php" aria-label="Carrinho"><i class="fa-solid fa-bag-shopping"></i></a><a href="login.php" aria-label="Entrar"><i class="fa-regular fa-user"></i></a></div>
-    </div></header>
+    <?php renderStorefrontHeader('about'); ?>
     <main>
         <section class="about-hero"><div class="container"><span data-site-edit="about-11">SOBRE A SØLID</span><h1 data-site-edit="about-12">Mais do que roupas.<br>Construímos identidade.</h1></div></section>
         <section class="about-story"><div class="container">
@@ -45,7 +35,5 @@
         <section class="about-cta"><div class="container"><h2 data-site-edit="about-31">Faça parte da SØLID.</h2><a href="shop.php" class="btn-primary" data-site-edit="about-32">Conheça a coleção</a></div></section>
     </main>
     <footer class="footer"></footer>
-    <script src="../assets/js/main.js?v=storefront-36"></script>
-    <script src="../assets/js/footer.js"></script>
-<script src="../api/site-content.php"></script></body>
+    <?php renderStorefrontScripts(); ?></body>
 </html>

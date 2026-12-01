@@ -1,81 +1,16 @@
+<?php require_once __DIR__ . '/lib/storefront-layout.php'; ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
 
 <head>
-
-    <!-- Configurações -->
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>SØLID | Premium Streetwear</title>
-
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-
-    <!-- CSS -->
-    <link rel="stylesheet" href="assets/css/style.css?v=storefront-34">
-
+<?php renderStorefrontHead('SØLID | Premium Streetwear', ''); ?>
 </head>
 
 <body>
 
     <!-- ================= HEADER ================= -->
 
-    <header class="header">
-
-        <div class="container">
-
-            <a href="index.php" class="logo" data-site-edit="index-1">
-
-                <span data-site-edit="index-2">SØLID</span>
-
-            </a>
-
-            <nav class="menu">
-
-                <a href="index.php" data-site-edit="index-3">Home</a>
-
-                <a href="pages/shop.php" data-site-edit="index-4">Shop</a>
-
-                <a href="pages/collections.php" data-site-edit="index-5">Coleções</a>
-
-                <a href="pages/about.php" data-site-edit="index-6">Sobre</a>
-
-                <a href="pages/contact.php" data-site-edit="index-7">Contato</a>
-
-            </nav>
-
-            <div class="actions">
-
-                <a href="pages/wishlist.php">
-
-                    <i class="fa-regular fa-heart"></i>
-
-                </a>
-
-                <a href="pages/cart.php" data-site-edit="index-33">
-
-                    <i class="fa-solid fa-bag-shopping"></i>
-
-                </a>
-
-                <a href="pages/login.php" aria-label="Entrar" data-account-link data-site-edit="index-35">
-
-                    <i class="fa-regular fa-user"></i>
-
-                </a>
-
-            </div>
-
-        </div>
-
-    </header>
+    <?php renderStorefrontHeader('index'); ?>
 
     <!-- ================= HERO ================= -->
 
@@ -279,12 +214,9 @@
 
 
 
-    <?php require_once __DIR__ . '/lib/catalog.php'; renderStorefrontCatalog(dirname($_SERVER['SCRIPT_NAME'])); ?><script src="assets/js/products.js?v=catalog-inline-1"></script>
-    <script src="assets/js/shop.js?v=catalog-images-3"></script>
+    <?php renderStorefrontCatalogScripts(''); ?>
+    <script src="assets/js/shop.js?v=storefront-shared-1"></script>
     <script src="assets/js/newsletter.js"></script>
-<script src="assets/js/main.js?v=storefront-36"></script>
-    <script src="assets/js/footer.js"></script>
-
-<script src="api/site-content.php"></script></body>
+<?php renderStorefrontScripts(''); ?></body>
 
 </html>

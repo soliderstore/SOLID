@@ -9,15 +9,9 @@ session_start([
 ]);
 
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/../lib/http-response.php';
 require_once __DIR__ . '/../lib/newsletter.php';
 require_once __DIR__ . '/../lib/registration-validation.php';
-
-function respond(array $payload, int $status = 200): never
-{
-    http_response_code($status);
-    echo json_encode($payload, JSON_UNESCAPED_UNICODE);
-    exit;
-}
 
 function input(): array
 {
@@ -29,7 +23,7 @@ function text(array $data, string $key, bool $required = false): string
 {
     $value = trim((string)($data[$key] ?? ''));
     if ($required && $value === '') {
-        respond(['ok' => false, 'message' => 'Preencha todos os campos obrigatórios.'], 422);
+        sendJsonResponse(['ok' => false, 'message' => 'Preencha todos os campos obrigatórios.'], 422);
     }
     return $value;
 }
@@ -39,12 +33,12 @@ function accountCpf(array $data, PDO $db, int $excludeId = 0): string
     $raw = text($data, 'cpf');
     $cpf = preg_replace('/[.\s-]/', '', $raw);
     if ($raw !== '' && !preg_match('/^[0-9]{11}$/', $cpf)) {
-        respond(['ok' => false, 'message' => 'Informe um CPF com 11 dígitos.'], 422);
+        sendJsonResponse(['ok' => false, 'message' => 'Informe um CPF com 11 dígitos.'], 422);
     }
     if ($cpf !== '') {
         $check = $db->prepare("SELECT id FROM users WHERE REPLACE(REPLACE(REPLACE(TRIM(cpf), '.', ''), '-', ''), ' ', '') = ? AND id != ? LIMIT 1");
         $check->execute([$cpf, $excludeId]);
-        if ($check->fetch()) respond(['ok' => false, 'message' => 'Este CPF já está em uso.'], 409);
+        if ($check->fetch()) sendJsonResponse(['ok' => false, 'message' => 'Este CPF já está em uso.'], 409);
     }
     return $cpf;
 }
@@ -74,7 +68,7 @@ function currentUser(PDO $db): array
 {
     $id = (int)($_SESSION['user_id'] ?? 0);
     if ($id === 0) {
-        respond(['ok' => false, 'message' => 'Faça login para continuar.'], 401);
+        sendJsonResponse(['ok' => false, 'message' => 'Faça login para continuar.'], 401);
     }
 
     $query = $db->prepare('SELECT * FROM users WHERE id = ? LIMIT 1');
@@ -82,7 +76,7 @@ function currentUser(PDO $db): array
     $user = $query->fetch();
     if (!$user) {
         session_destroy();
-        respond(['ok' => false, 'message' => 'Sessão inválida.'], 401);
+        sendJsonResponse(['ok' => false, 'message' => 'Sessão inválida.'], 401);
     }
     return $user;
 }
@@ -92,12 +86,12 @@ function imageValue(array $data, string $current = ''): string
     $image = (string)($data['profileImage'] ?? $current);
     if ($image === '') return '';
     if (!preg_match('~^data:image/(jpeg|png|webp|gif);base64,~', $image, $match)) {
-        respond(['ok' => false, 'message' => 'A foto de perfil é inválida.'], 422);
+        sendJsonResponse(['ok' => false, 'message' => 'A foto de perfil é inválida.'], 422);
     }
     $bytes = base64_decode(substr($image, strlen($match[0])), true);
     $info = $bytes !== false ? @getimagesizefromstring($bytes) : false;
     if (!$info || !in_array($info['mime'], ['image/jpeg', 'image/png', 'image/webp', 'image/gif'], true)) {
-        respond(['ok' => false, 'message' => 'Escolha um arquivo de imagem válido.'], 422);
+        sendJsonResponse(['ok' => false, 'message' => 'Escolha um arquivo de imagem válido.'], 422);
     }
     return $image;
 }
@@ -108,11 +102,11 @@ $action = (string)($data['action'] ?? '');
 if ($action === 'logout') {
     $_SESSION = [];
     session_destroy();
-    respond(['ok' => true]);
+    sendJsonResponse(['ok' => true]);
 }
 
 if ($action === 'session' && empty($_SESSION['user_id'])) {
-    respond(['ok' => false, 'message' => 'Faça login para continuar.'], 401);
+    sendJsonResponse(['ok' => false, 'message' => 'Faça login para continuar.'], 401);
 }
 
 try {
@@ -124,27 +118,27 @@ try {
         foreach ($limits as $field => $limit) {
             $value = (string)($data[$field] ?? '');
             if (mb_strlen($value, 'UTF-8') > $limit) {
-                respond(['ok' => false, 'message' => 'Os campos do cadastro devem respeitar o limite de caracteres informado (máximo de 50; telefone, CPF e CEP têm limites menores).'], 422);
+                sendJsonResponse(['ok' => false, 'message' => 'Os campos do cadastro devem respeitar o limite de caracteres informado (máximo de 50; telefone, CPF e CEP têm limites menores).'], 422);
             }
         }
         $name = text($data, 'name', true);
         $residenceNumber = text($data, 'number', true);
         if (!preg_match('/^[0-9]+$/D', $residenceNumber)) {
-            respond(['ok' => false, 'message' => 'O número da residência deve conter apenas números.'], 422);
+            sendJsonResponse(['ok' => false, 'message' => 'O número da residência deve conter apenas números.'], 422);
         }
         $email = strtolower(text($data, 'email', true));
         $password = (string)($data['password'] ?? '');
         $validationError = registrationEmailError($email) ?? registrationCpfError(text($data, 'cpf'));
         if ($validationError !== null) {
-            respond(['ok' => false, 'message' => $validationError], 422);
+            sendJsonResponse(['ok' => false, 'message' => $validationError], 422);
         }
         if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($password) < 6) {
-            respond(['ok' => false, 'message' => 'Informe um e-mail válido e uma senha com pelo menos 6 caracteres.'], 422);
+            sendJsonResponse(['ok' => false, 'message' => 'Informe um e-mail válido e uma senha com pelo menos 6 caracteres.'], 422);
         }
 
         $check = $db->prepare('SELECT id FROM users WHERE email = ?');
         $check->execute([$email]);
-        if ($check->fetch()) respond(['ok' => false, 'message' => 'Já existe uma conta com este e-mail.'], 409);
+        if ($check->fetch()) sendJsonResponse(['ok' => false, 'message' => 'Já existe uma conta com este e-mail.'], 409);
 
         $cpf = accountCpf($data, $db);
         $insert = $db->prepare('INSERT INTO users (name, email, password_hash, phone, cpf, zip, address, address_number, complement, neighborhood, city, newsletter, profile_image) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
@@ -160,7 +154,7 @@ try {
             $db->prepare("INSERT INTO admin_events (user_id, message) VALUES (?, ?)")->execute([$user["id"], "Novo cadastro na loja"]);
         } catch (PDOException $eventError) { error_log("Registration event: " . $eventError->getMessage()); }
         $newsletterMessage = newsletterAccountSubscribe($user, []);
-        respond(['ok' => true, 'user' => userData($user), 'newsletterMessage' => $newsletterMessage]);
+        sendJsonResponse(['ok' => true, 'user' => userData($user), 'newsletterMessage' => $newsletterMessage]);
     }
 
     if ($action === 'login') {
@@ -170,60 +164,60 @@ try {
         $query->execute([$email]);
         $user = $query->fetch();
         if (!$user || !password_verify($password, $user['password_hash'])) {
-            respond(['ok' => false, 'message' => 'E-mail ou senha incorretos.'], 401);
+            sendJsonResponse(['ok' => false, 'message' => 'E-mail ou senha incorretos.'], 401);
         }
         session_regenerate_id(true);
         $_SESSION['user_id'] = (int)$user['id'];
-        respond(['ok' => true, 'user' => userData($user)]);
+        sendJsonResponse(['ok' => true, 'user' => userData($user)]);
     }
 
     if ($action === 'session') {
         $user = currentUser($db);
-        respond(['ok' => true, 'user' => userData($user)]);
+        sendJsonResponse(['ok' => true, 'user' => userData($user)]);
     }
 
     if ($action === 'coupon_status') {
         $user = currentUser($db);
-        respond(['ok' => true, 'couponUsed' => (bool)$user['coupon_used']]);
+        sendJsonResponse(['ok' => true, 'couponUsed' => (bool)$user['coupon_used']]);
     }
 
     if ($action === 'redeem_coupon') {
         $user = currentUser($db);
         if ((bool)$user['coupon_used']) {
-            respond(['ok' => false, 'message' => 'Este cupom já foi usado nesta conta.'], 409);
+            sendJsonResponse(['ok' => false, 'message' => 'Este cupom já foi usado nesta conta.'], 409);
         }
 
         $redeem = $db->prepare('UPDATE users SET coupon_used = 1 WHERE id = ? AND coupon_used = 0');
         $redeem->execute([$user['id']]);
         if ($redeem->rowCount() !== 1) {
-            respond(['ok' => false, 'message' => 'Este cupom já foi usado nesta conta.'], 409);
+            sendJsonResponse(['ok' => false, 'message' => 'Este cupom já foi usado nesta conta.'], 409);
         }
-        respond(['ok' => true]);
+        sendJsonResponse(['ok' => true]);
     }
 
     if ($action === 'photo') {
         $current = currentUser($db);
         $photo = imageValue($data);
-        if ($photo === '') respond(['ok' => false, 'message' => 'Escolha uma foto.'], 422);
+        if ($photo === '') sendJsonResponse(['ok' => false, 'message' => 'Escolha uma foto.'], 422);
         $update = $db->prepare('UPDATE users SET profile_image = ? WHERE id = ?');
         $update->execute([$photo, $current['id']]);
-        respond(['ok' => true, 'user' => userData(currentUser($db))]);
+        sendJsonResponse(['ok' => true, 'user' => userData(currentUser($db))]);
     }
 
     if ($action === 'update') {
         $current = currentUser($db);
         $name = text($data, 'name', true);
         $email = strtolower(text($data, 'email', true));
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) respond(['ok' => false, 'message' => 'Informe um e-mail válido.'], 422);
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) sendJsonResponse(['ok' => false, 'message' => 'Informe um e-mail válido.'], 422);
 
         $check = $db->prepare('SELECT id FROM users WHERE email = ? AND id != ?');
         $check->execute([$email, $current['id']]);
-        if ($check->fetch()) respond(['ok' => false, 'message' => 'Este e-mail já está em uso.'], 409);
+        if ($check->fetch()) sendJsonResponse(['ok' => false, 'message' => 'Este e-mail já está em uso.'], 409);
 
         $cpf = accountCpf($data, $db, (int)$current['id']);
         if ((bool)$current['newsletter'] && (empty($data['newsletter']) || $email !== $current['email'])) {
             try { newsletterRemove($current['email']); }
-            catch (RuntimeException $error) { respond(['ok' => false, 'message' => 'Não foi possível atualizar sua inscrição de e-mail. Tente novamente mais tarde.'], 503); }
+            catch (RuntimeException $error) { sendJsonResponse(['ok' => false, 'message' => 'Não foi possível atualizar sua inscrição de e-mail. Tente novamente mais tarde.'], 503); }
         }
         $update = $db->prepare('UPDATE users SET name = ?, email = ?, phone = ?, cpf = ?, zip = ?, address = ?, address_number = ?, complement = ?, neighborhood = ?, city = ?, newsletter = ?, profile_image = ? WHERE id = ?');
         $update->execute([
@@ -231,20 +225,20 @@ try {
         ]);
         $updatedUser = currentUser($db);
         $newsletterMessage = newsletterAccountSubscribe($updatedUser, $current);
-        respond(['ok' => true, 'user' => userData($updatedUser), 'newsletterMessage' => $newsletterMessage]);
+        sendJsonResponse(['ok' => true, 'user' => userData($updatedUser), 'newsletterMessage' => $newsletterMessage]);
     }
 
-    respond(['ok' => false, 'message' => 'Ação inválida.'], 400);
+    sendJsonResponse(['ok' => false, 'message' => 'Ação inválida.'], 400);
 } catch (PDOException $error) {
     if ((int)($error->errorInfo[1] ?? 0) === 1062) {
         $field = str_contains($error->getMessage(), 'cpf') ? 'CPF' : 'e-mail';
-        respond(['ok' => false, 'message' => "Este {$field} já está em uso."], 409);
+        sendJsonResponse(['ok' => false, 'message' => "Este {$field} já está em uso."], 409);
     }
     error_log('Account database error: ' . $error->getMessage());
     if ($action === 'login' || $action === 'session') {
-        respond(['ok' => false, 'message' => 'O serviço de login está indisponível. Tente novamente mais tarde.'], 503);
+        sendJsonResponse(['ok' => false, 'message' => 'O serviço de login está indisponível. Tente novamente mais tarde.'], 503);
     }
-    respond([
+    sendJsonResponse([
         'ok' => false,
         'message' => 'Não foi possível salvar os dados. Tente novamente mais tarde.',
     ], 500);

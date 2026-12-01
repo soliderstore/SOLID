@@ -1,4 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
+    const { formatPhone } = solidFormFormat;
     const form = document.querySelector("#contact-form");
     const phoneInput = document.querySelector("#contact-phone");
 
@@ -6,13 +7,6 @@ document.addEventListener("DOMContentLoaded", () => {
         const input = document.querySelector(selector);
         input.addEventListener("input", () => { input.value = input.value.slice(0, limit); });
     });
-
-    function formatPhone(value) {
-        const digits = value.replace(/\D/g, "").slice(0, 11);
-        if (digits.length <= 2) return digits ? `(${digits}` : "";
-        if (digits.length <= 7) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
-        return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
-    }
 
     phoneInput.addEventListener("input", () => {
         phoneInput.value = formatPhone(phoneInput.value);

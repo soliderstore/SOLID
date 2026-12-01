@@ -1,11 +1,9 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/admin-access.php';
+
 const ADMIN_STATUSES=['pending'=>'Pendente','confirmed'=>'Confirmado','preparing'=>'Em preparação','ready'=>'Pronto para envio','shipped'=>'Enviado','delivered'=>'Entregue','cancelled'=>'Cancelado'];
 const PAYMENT_STATUSES=['pending'=>'Pendente','paid'=>'Pago','failed'=>'Falhou','refunded'=>'Reembolsado'];
-function adminActor(PDO $db,int $id): array {
- $q=$db->prepare('SELECT id,name,must_change_password FROM users WHERE id=? AND is_admin=1');$q->execute([$id]);$a=$q->fetch();
- if(!$a || $a['must_change_password'])throw new RuntimeException('Acesso administrativo não autorizado.');return $a;
-}
 function orderAudit(PDO $db,int $id,int $actor,string $message): void {
  $db->prepare('INSERT INTO order_history(order_id,admin_id,message) VALUES(?,?,?)')->execute([$id,$actor,$message]);
  $db->prepare('INSERT INTO admin_events(user_id,message) VALUES(?,?)')->execute([$actor,'Pedido #'.$id.': '.$message]);

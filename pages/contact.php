@@ -1,14 +1,8 @@
+<?php require_once __DIR__ . '/../lib/storefront-layout.php'; ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Contato | SØLID</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-    <link rel="stylesheet" href="../assets/css/style.css?v=storefront-34">
+<?php renderStorefrontHead('Contato | SØLID'); ?>
 </head>
 <body>
     <main class="contact-page">
@@ -38,8 +32,6 @@
         </div>
     </main>
 
-    <script src="../assets/js/contact.js"></script>
-    <script src="../assets/js/main.js?v=storefront-36"></script>
-    <script src="../assets/js/footer.js"></script>
-<script src="../api/site-content.php"></script></body>
+    <script src="../assets/js/form-format.js?v=storefront-shared-1"></script><script src="../assets/js/contact.js?v=storefront-shared-1"></script>
+    <?php renderStorefrontScripts(); ?></body>
 </html>

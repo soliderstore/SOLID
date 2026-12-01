@@ -4,15 +4,11 @@ session_start(['cookie_httponly'=>true,'cookie_samesite'=>'Lax']);
 header('Cache-Control: no-store, private');header('X-Frame-Options: DENY');header('X-Content-Type-Options: nosniff');
 header("Content-Security-Policy: default-src 'self'; style-src 'self'; img-src 'self' https: data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
 require __DIR__.'/../api/config.php';
+require_once __DIR__ . '/../lib/admin-access.php';
+
 $userId = (int)($_SESSION['user_id'] ?? 0);
-if ($userId === 0) {
-    header('Location: ../pages/login.php?next=admin');
-    exit;
-}
 try {
-    $query = database()->prepare('SELECT must_change_password FROM users WHERE id = ? AND is_admin = 1');
-    $query->execute([$userId]);
-    $admin = $query->fetch();
+    $admin = $userId === 0 ? null : findAdministrator(database(), $userId);
 } catch (PDOException $error) {
     error_log('Admin database error: ' . $error->getMessage());
     http_response_code(503);

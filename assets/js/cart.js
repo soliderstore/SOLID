@@ -3,6 +3,7 @@
 ========================================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
+    const { formatPrice: format, getCart, saveCart } = solidProducts;
     const productsContainer = document.querySelector(".cart-products");
     const subtotal = document.getElementById("subtotal");
     const total = document.getElementById("total");
@@ -56,23 +57,6 @@ document.addEventListener("DOMContentLoaded", () => {
             couponDetails.open = true;
         }
     }, true);
-
-    function format(value) {
-        return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-    }
-
-    function getCart() {
-        try {
-            const cart = JSON.parse(localStorage.getItem("solid-cart"));
-            return Array.isArray(cart) ? cart : [];
-        } catch {
-            return [];
-        }
-    }
-
-    function saveCart(cart) {
-        localStorage.setItem("solid-cart", JSON.stringify(cart));
-    }
 
     function getCoupon() {
         return localStorage.getItem("solid-coupon") === validCoupon ? validCoupon : null;

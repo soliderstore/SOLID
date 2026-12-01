@@ -259,7 +259,7 @@
     initial-value: 6.25%;
 }
 @media (max-width: 1100px) {
-    .header .menu { display: none; }
+    .header .menu,
     .header .menu-toggle { display: none; }
     body { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
     .mobile-dock {

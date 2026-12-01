@@ -3,25 +3,9 @@
 ========================================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
+    const { addToCart, formatPrice, getWishlist, saveWishlist } = solidProducts;
     const container = document.querySelector("#wishlist-products");
     if (!container) return;
-
-    function getWishlist() {
-        try {
-            const wishlist = JSON.parse(localStorage.getItem("solid-wishlist"));
-            return Array.isArray(wishlist) ? wishlist : [];
-        } catch {
-            return [];
-        }
-    }
-
-    function saveWishlist(wishlist) {
-        localStorage.setItem("solid-wishlist", JSON.stringify(wishlist));
-    }
-
-    function format(value) {
-        return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-    }
 
     function render() {
         const wishlist = getWishlist();
@@ -44,7 +28,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 </div>
                 <div class="card-content">
                     <h3 class="card-title">${item.name}</h3>
-                    <p class="card-price">${format(item.price)}</p>
+                    <p class="card-price">${formatPrice(item.price)}</p>
                     <button class="btn-primary add-to-cart" type="button">Adicionar ao Carrinho</button>
                     <button class="remove-wishlist" type="button">Remover</button>
                 </div>
@@ -68,24 +52,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         if (event.target.closest(".add-to-cart")) {
-            let cart;
-            try {
-                cart = JSON.parse(localStorage.getItem("solid-cart")) || [];
-            } catch {
-                cart = [];
-            }
-
-            const existingItem = cart.find(cartItem =>
-                cartItem.id === item.id && cartItem.size === item.size && cartItem.color === item.color
-            );
-
-            if (existingItem) {
-                existingItem.quantity++;
-            } else {
-                cart.push({ ...item, quantity: 1 });
-            }
-
-            localStorage.setItem("solid-cart", JSON.stringify(cart));
+            addToCart(item);
             event.target.textContent = "Adicionado ao Carrinho";
         }
     });

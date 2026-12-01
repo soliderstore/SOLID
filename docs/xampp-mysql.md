@@ -5,6 +5,8 @@
 3. Clique em **Importar** e selecione o arquivo `database/sql/solid.sql`.
 4. Abra o projeto por `http://localhost/SOLID/`.
 
+Para uma instalação que usa o nome `solid_store`, importe `database/sql/solid_store.sql` e configure `DB_NAME` com esse nome.
+
 O `config/conexao.php` já usa os padrões do XAMPP:
 
 - Banco: `solid`

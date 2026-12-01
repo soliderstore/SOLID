@@ -1,4 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
+    const { formatPrice: format, getCart } = solidProducts;
+    const { digits, formatCpf, formatPhone, formatZip } = solidFormFormat;
     const content = document.querySelector("#checkout-content");
     const form = document.querySelector("#checkout-form");
     const itemsContainer = document.querySelector("#checkout-items");
@@ -10,43 +12,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const emailInput = document.querySelector("#customer-email");
     const checkoutMessage = document.querySelector("#checkout-message");
     const submitButton = form?.querySelector(".checkout-submit");
-    const apiUrl = "../api/account.php";
-
-    async function accountApi(action) {
-        const response = await fetch(apiUrl, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            credentials: "same-origin",
-            body: JSON.stringify({ action })
-        });
-        const data = await response.json();
-        if (!response.ok || !data.ok) throw new Error(data.message || "Não foi possível validar o cupom.");
-        return data;
-    }
-
-    function digits(value, limit) {
-        return value.replace(/\D/g, "").slice(0, limit);
-    }
-
-    function formatPhone(value) {
-        const valueDigits = digits(value, 11);
-        if (valueDigits.length <= 2) return valueDigits ? `(${valueDigits}` : "";
-        if (valueDigits.length <= 7) return `(${valueDigits.slice(0, 2)}) ${valueDigits.slice(2)}`;
-        return `(${valueDigits.slice(0, 2)}) ${valueDigits.slice(2, 7)}-${valueDigits.slice(7)}`;
-    }
-
-    function formatCpf(value) {
-        const valueDigits = digits(value, 11);
-        return valueDigits
-            .replace(/(\d{3})(\d)/, "$1.$2")
-            .replace(/(\d{3})(\d)/, "$1.$2")
-            .replace(/(\d{3})(\d{1,2})$/, "$1-$2");
-    }
-
-    function formatZip(value) {
-        const valueDigits = digits(value, 8);
-        return valueDigits.replace(/(\d{5})(\d)/, "$1-$2");
-    }
 
     function isValidCpf(value) {
         const valueDigits = digits(value, 11);
@@ -80,19 +45,6 @@ document.addEventListener("DOMContentLoaded", () => {
         const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value);
         emailInput.setCustomValidity(isValidEmail ? "" : "Digite um e-mail válido, como nome@exemplo.com.");
     });
-
-    function getCart() {
-        try {
-            const cart = JSON.parse(localStorage.getItem("solid-cart"));
-            return Array.isArray(cart) ? cart : [];
-        } catch {
-            return [];
-        }
-    }
-
-    function format(value) {
-        return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-    }
 
     const cart = getCart().filter(item => item.selected !== false);
 

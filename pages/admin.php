@@ -12,7 +12,7 @@ $userId = (int)($_SESSION['user_id'] ?? 0);
 if ($userId === 0) { header('Location: login.php?next=admin'); exit; }
 try {
     $db = database();
-    $query = $db->prepare('SELECT id, email, password_hash, must_change_password FROM users WHERE id = ? AND is_admin = 1');
+    $query = $db->prepare('SELECT id, email, password_hash, is_admin, must_change_password FROM users WHERE id = ? AND is_admin = 1');
     $query->execute([$userId]);
     $admin = $query->fetch();
 } catch (PDOException $error) {
