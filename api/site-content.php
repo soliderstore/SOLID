@@ -11,7 +11,7 @@ const apply = () => {
     for (const change of settings.content || []) {
         if (change.page !== page && change.page !== '*') continue;
         try { document.querySelectorAll(change.selector).forEach(el => {
-            if (el.closest('form') || ['SCRIPT','STYLE','INPUT','TEXTAREA'].includes(el.tagName)) return;
+            if (el.closest('form, [data-account-link], [data-admin-link]') || ['SCRIPT','STYLE','INPUT','TEXTAREA'].includes(el.tagName)) return;
             if(change.type === 'text') el.textContent = change.value;
             else if(change.type === 'image' && el.tagName === 'IMG') el.src = change.value;
             else if(change.type === 'link' && el.tagName === 'A') el.href = change.value;

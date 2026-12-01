@@ -108,3 +108,21 @@ function catalogProducts(string $siteRoot, ?PDO $db = null): array {
         return $item;
     }, $rows);
 }
+
+function storefrontCatalogJson(string $siteRoot): ?string
+{
+    try {
+        return json_encode(
+            catalogProducts(rtrim($siteRoot, '/\\')),
+            JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR
+        );
+    } catch (PDOException | JsonException $error) {
+        error_log('Storefront catalog error: ' . $error->getMessage());
+        return null;
+    }
+}
+
+function renderStorefrontCatalog(string $siteRoot): void
+{
+    echo '<script>const PRODUCTS = ' . (storefrontCatalogJson($siteRoot) ?? 'null') . ';</script>';
+}

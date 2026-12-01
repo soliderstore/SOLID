@@ -74,10 +74,10 @@
     </main>
 
     <footer class="footer"><div class="copyright">© 2026 SØLID. Todos os direitos reservados.</div></footer>
-    <script src="../api/catalog.php"></script><script src="../assets/js/products.js?v=all-changes-27"></script>
+    <?php require_once __DIR__ . '/../lib/catalog.php'; renderStorefrontCatalog(dirname($_SERVER['SCRIPT_NAME'], 2)); ?><script src="../assets/js/products.js?v=catalog-inline-1"></script>
 <script src="../assets/js/purchase-auth.js?v=delivery-address-12"></script>
 <script src="../assets/js/checkout.js?v=orders-28"></script>
-    <script src="../assets/js/address-lookup.js?v=delivery-address-12"></script><script src="../assets/js/main.js?v=storefront-35"></script>
+    <script src="../assets/js/address-lookup.js?v=delivery-address-12"></script><script src="../assets/js/main.js?v=storefront-36"></script>
     <script src="../assets/js/footer.js"></script>
 <script src="../api/site-content.php"></script></body>
 </html>

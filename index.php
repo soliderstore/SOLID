@@ -65,7 +65,7 @@
 
                 </a>
 
-                <a href="pages/login.php" data-site-edit="index-35">
+                <a href="pages/login.php" aria-label="Entrar" data-account-link data-site-edit="index-35">
 
                     <i class="fa-regular fa-user"></i>
 
@@ -146,7 +146,7 @@
 
         </div>
 
-        <div id="products" class="products-grid"></div>
+        <div id="products" class="products-grid" data-featured-only></div>
 
     </section>
 
@@ -279,10 +279,10 @@
 
 
 
-    <script src="api/catalog.php"></script><script src="assets/js/products.js?v=all-changes-27"></script>
-    <script src="assets/js/shop.js?v=catalog-images-2"></script>
+    <?php require_once __DIR__ . '/lib/catalog.php'; renderStorefrontCatalog(dirname($_SERVER['SCRIPT_NAME'])); ?><script src="assets/js/products.js?v=catalog-inline-1"></script>
+    <script src="assets/js/shop.js?v=catalog-images-3"></script>
     <script src="assets/js/newsletter.js"></script>
-<script src="assets/js/main.js?v=storefront-35"></script>
+<script src="assets/js/main.js?v=storefront-36"></script>
     <script src="assets/js/footer.js"></script>
 
 <script src="api/site-content.php"></script></body>

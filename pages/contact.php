@@ -39,7 +39,7 @@
     </main>
 
     <script src="../assets/js/contact.js"></script>
-    <script src="../assets/js/main.js?v=storefront-35"></script>
+    <script src="../assets/js/main.js?v=storefront-36"></script>
     <script src="../assets/js/footer.js"></script>
 <script src="../api/site-content.php"></script></body>
 </html>

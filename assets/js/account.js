@@ -2,9 +2,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const accountKey = "solid-account";
     const sessionKey = "solid-session";
     const apiUrl = "../api/account.php";
-    const getAccount = () => { try { return JSON.parse(localStorage.getItem(accountKey)); } catch { return null; } };
-    const saveAccount = account => localStorage.setItem(accountKey, JSON.stringify(account));
-    const getSession = () => localStorage.getItem(sessionKey) === "active" && getAccount();
+    const adminUrl = "../admin/index.php";
     const escapeHtml = (value = "") => String(value).replace(/[&<>"]/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char]);
 
     async function api(action, payload = {}) {
@@ -22,7 +20,11 @@ document.addEventListener("DOMContentLoaded", () => {
         } catch {
             throw new Error("O servidor retornou uma resposta inválida. Verifique os logs do PHP e a estrutura do banco de dados.");
         }
-        if (!response.ok || !data.ok) throw new Error(data.message || "Não foi possível concluir esta ação.");
+        if (!response.ok || !data.ok) {
+            const error = new Error(data.message || "Não foi possível concluir esta ação.");
+            error.status = response.status;
+            throw error;
+        }
         return data;
     }
 
@@ -30,8 +32,21 @@ document.addEventListener("DOMContentLoaded", () => {
         if (data.newsletterMessage) sessionStorage.setItem("solid-newsletter-message", data.newsletterMessage);
     }
     function saveSession(user) {
-        saveAccount(user);
-        localStorage.setItem(sessionKey, "active");
+        try {
+            localStorage.setItem(accountKey, JSON.stringify(user));
+            localStorage.setItem(sessionKey, "active");
+        } catch {
+            // A sessão PHP continua válida se o navegador bloquear o armazenamento.
+        }
+    }
+
+    function clearSession() {
+        try {
+            localStorage.removeItem(sessionKey);
+            localStorage.removeItem(accountKey);
+        } catch {
+            // O logout é processado pela API.
+        }
     }
 
     function formatPhone(value) {
@@ -41,8 +56,10 @@ document.addEventListener("DOMContentLoaded", () => {
         return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
     }
 
-    const destination = new URLSearchParams(window.location.search).get("next") === "checkout" ? "checkout.php" : "profile.php";
     const googleParams = new URLSearchParams(window.location.search);
+    const next = googleParams.get("next");
+    const destination = next === "checkout" ? "checkout.php" : "profile.php";
+    const accountDestination = user => user.isAdmin ? adminUrl : destination;
     document.querySelectorAll('[data-google-login]').forEach(link => {
         if (destination === 'checkout.php') link.href += '?next=checkout';
     });
@@ -60,7 +77,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (googleParams.get('google_login') === '1') {
         api('session').then(data => {
             saveSession(data.user);
-            window.location.replace(data.user.isAdmin ? "admin.php" : destination);
+            window.location.replace(accountDestination(data.user));
         }).catch(error => {
             const message = document.querySelector('#account-message');
             if (message) message.textContent = error.message;
@@ -331,17 +348,29 @@ document.addEventListener("DOMContentLoaded", () => {
                 const data = await api("register", account);
                 rememberNewsletter(data);
                 saveSession(data.user);
-                window.location.href = data.user.isAdmin ? "admin.php" : destination;
+                window.location.href = accountDestination(data.user);
             } catch (error) { message.textContent = error.message; }
         });
     }
 
     const loginForm = document.querySelector("#login-form");
+    if (loginForm && next === "account") {
+        api("session").then(data => {
+            saveSession(data.user);
+            window.location.replace(accountDestination(data.user));
+        }).catch(error => {
+            if (error.status === 401) {
+                clearSession();
+                return;
+            }
+            document.querySelector("#account-message").textContent = error.message;
+        });
+    }
     if (loginForm) loginForm.addEventListener("submit", event => {
         event.preventDefault();
         const message = document.querySelector("#account-message");
         api("login", { email: document.querySelector("#login-email").value.trim(), password: document.querySelector("#login-password").value })
-            .then(data => { saveSession(data.user); window.location.href = data.user.isAdmin ? "admin.php" : destination; })
+            .then(data => { saveSession(data.user); window.location.href = accountDestination(data.user); })
             .catch(error => { message.textContent = error.message; });
     });
 
@@ -355,15 +384,14 @@ document.addEventListener("DOMContentLoaded", () => {
             account = data.user;
             saveSession(account);
         } catch {
-            localStorage.removeItem(sessionKey);
-            localStorage.removeItem(accountKey);
+            clearSession();
         }
         if (!account) { content.innerHTML = `<div class="account-card account-empty"><i class="fa-regular fa-user"></i><h2>Entre na sua conta</h2><p>Faça login ou crie uma conta para acessar este espaço.</p><a href="login.php" class="btn-primary">Entrar</a><a href="register.php" class="btn-secondary">Criar conta</a></div>`; return; }
         if (account.isAdmin && new URLSearchParams(window.location.search).get('view') !== 'personal') {
-            window.location.replace('admin.php');
+            window.location.replace(adminUrl);
             return;
         }
-        content.innerHTML = `<div class="account-card profile-card">${photoPicker(account)}<span>MINHA CONTA</span><h2>Olá, ${escapeHtml(account.name.split(" ")[0])}!</h2><p>${escapeHtml(account.email)}</p><div class="profile-data"><div><small>WhatsApp</small><strong>${escapeHtml(account.phone)}</strong></div><div><small>Endereço</small><strong>${escapeHtml(account.address)}, ${escapeHtml(account.number)}${account.complement ? ` - ${escapeHtml(account.complement)}` : ""}<br>${escapeHtml(account.neighborhood)} · ${escapeHtml(account.city)}<br>CEP: ${escapeHtml(account.zip)}</strong></div><div><small>Novidades por e-mail</small><strong>${account.newsletter ? "Ativadas" : "Não ativadas"}</strong></div></div><div class="profile-links">${account.isAdmin ? '<a href="admin.php">Painel de administração</a>' : ''}<a href="wishlist.php"><i class="fa-regular fa-heart"></i> Meus favoritos</a><a href="cart.php"><i class="fa-solid fa-bag-shopping"></i> Meu carrinho</a></div><button id="edit-profile" class="profile-edit" type="button">Editar meus dados</button><button id="logout-button" type="button">Sair da conta</button></div>`;
+        content.innerHTML = `<div class="account-card profile-card">${photoPicker(account)}<span>MINHA CONTA</span><h2>Olá, ${escapeHtml(account.name.split(" ")[0])}!</h2><p>${escapeHtml(account.email)}</p><div class="profile-data"><div><small>WhatsApp</small><strong>${escapeHtml(account.phone)}</strong></div><div><small>Endereço</small><strong>${escapeHtml(account.address)}, ${escapeHtml(account.number)}${account.complement ? ` - ${escapeHtml(account.complement)}` : ""}<br>${escapeHtml(account.neighborhood)} · ${escapeHtml(account.city)}<br>CEP: ${escapeHtml(account.zip)}</strong></div><div><small>Novidades por e-mail</small><strong>${account.newsletter ? "Ativadas" : "Não ativadas"}</strong></div></div><div class="profile-links">${account.isAdmin ? '<a href="../admin/index.php">Painel de administração</a>' : ''}<a href="wishlist.php"><i class="fa-regular fa-heart"></i> Meus favoritos</a><a href="cart.php"><i class="fa-solid fa-bag-shopping"></i> Meu carrinho</a></div><button id="edit-profile" class="profile-edit" type="button">Editar meus dados</button><button id="logout-button" type="button">Sair da conta</button></div>`;
         setupPhotoPicker(account, true);
         const newsletterMessage = sessionStorage.getItem("solid-newsletter-message");
         if (newsletterMessage) {
@@ -376,7 +404,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         document.querySelector("#edit-profile").addEventListener("click", () => renderEdit(account));
         document.querySelector("#logout-button").addEventListener("click", async () => {
-            try { await api("logout"); } finally { localStorage.removeItem(sessionKey); localStorage.removeItem(accountKey); window.location.href = "login.php"; }
+            try { await api("logout"); } finally { clearSession(); window.location.href = "login.php"; }
         });
     }
 

@@ -1,10 +1,24 @@
 const container = document.querySelector("#products");
 const projectRoot = new URL("../../", document.currentScript.src).pathname;
+const catalogAvailable = typeof PRODUCTS !== "undefined" && Array.isArray(PRODUCTS);
+const featuredOnly = container?.hasAttribute("data-featured-only");
+let visibleProducts = [];
+if (catalogAvailable) {
+    visibleProducts = featuredOnly ? PRODUCTS.filter(product => product.featured) : PRODUCTS;
+}
 
-if (container) {
+if (container && visibleProducts.length === 0) {
+    const status = document.createElement("p");
+    status.setAttribute("role", "status");
+    if (catalogAvailable) {
+        status.textContent = featuredOnly ? "Nenhum produto em destaque no momento." : "Nenhum produto disponível no momento.";
+    } else {
+        status.textContent = "Não foi possível carregar os produtos. Tente novamente em instantes.";
+    }
+    container.replaceChildren(status);
+}
 
-    const visibleProducts = window.location.pathname.endsWith("/index.php") || window.location.pathname.endsWith("/")
-        ? PRODUCTS.filter(product => product.featured) : PRODUCTS;
+if (container && visibleProducts.length > 0) {
     container.innerHTML = visibleProducts.map(product => `
 
             <div class="card">

@@ -197,10 +197,10 @@
 
 </footer>
 
-<script src="../api/catalog.php"></script><script src="../assets/js/products.js?v=all-changes-27"></script>
-<script src="../assets/js/shop.js?v=catalog-images-2"></script>
+<?php require_once __DIR__ . '/../lib/catalog.php'; renderStorefrontCatalog(dirname($_SERVER['SCRIPT_NAME'], 2)); ?><script src="../assets/js/products.js?v=catalog-inline-1"></script>
+<script src="../assets/js/shop.js?v=catalog-images-3"></script>
 <script src="../assets/js/newsletter.js"></script>
-<script src="../assets/js/main.js?v=storefront-35"></script>
+<script src="../assets/js/main.js?v=storefront-36"></script>
 <script src="../assets/js/footer.js"></script>
 
 <script src="../api/site-content.php"></script></body>

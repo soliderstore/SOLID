@@ -4,13 +4,33 @@ session_start(['cookie_httponly'=>true,'cookie_samesite'=>'Lax']);
 header('Cache-Control: no-store, private');header('X-Frame-Options: DENY');header('X-Content-Type-Options: nosniff');
 header("Content-Security-Policy: default-src 'self'; style-src 'self'; img-src 'self' https: data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
 require __DIR__.'/../api/config.php';
-$db=database();$q=$db->prepare('SELECT id,must_change_password FROM users WHERE id=? AND is_admin=1');$q->execute([(int)($_SESSION['user_id']??0)]);$admin=$q->fetch();
-if(!$admin){header('Location: ../pages/login.php?next=admin');exit;}
-if($admin['must_change_password']){header('Location: ../pages/admin.php?tab=security');exit;}
+$userId = (int)($_SESSION['user_id'] ?? 0);
+if ($userId === 0) {
+    header('Location: ../pages/login.php?next=admin');
+    exit;
+}
+try {
+    $query = database()->prepare('SELECT must_change_password FROM users WHERE id = ? AND is_admin = 1');
+    $query->execute([$userId]);
+    $admin = $query->fetch();
+} catch (PDOException $error) {
+    error_log('Admin database error: ' . $error->getMessage());
+    http_response_code(503);
+    header('Content-Type: text/plain; charset=utf-8');
+    exit('O painel administrativo está indisponível. Tente novamente mais tarde.');
+}
+if (!$admin) {
+    header('Location: ../pages/login.php?next=admin');
+    exit;
+}
+if ($admin['must_change_password']) {
+    header('Location: ../pages/admin.php?tab=security');
+    exit;
+}
 session_write_close();
 ?>
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0A0A0A"><title>SØLID Admin</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="admin.css"><script src="admin.js" defer></script></head>
-<body><aside><a class="brand" href="./">SØLID<span>ADMIN / GESTÃO DE PEDIDOS</span></a><nav aria-label="Navegação principal"><button data-view="dashboard">◈ Dashboard</button><button data-view="orders">▤ Pedidos</button><button data-view="new">＋ Novo Pedido</button><button data-view="settings">⚙ Configurações</button></nav><a href="../pages/admin.php?tab=products">Gerenciar loja ↗</a><a href="../pages/profile.php">Minha conta ↗</a><a href="../index.php">Visitar SØLID ↗</a><small>Uma marca. Todos os pedidos.</small></aside>
+<body><aside><a class="brand" href="index.php">SØLID<span>ADMIN / GESTÃO DE PEDIDOS</span></a><nav aria-label="Navegação principal"><button data-view="dashboard">◈ Dashboard</button><button data-view="orders">▤ Pedidos</button><button data-view="new">＋ Novo Pedido</button><button data-view="settings">⚙ Configurações</button></nav><a href="../pages/admin.php?tab=products">Gerenciar loja ↗</a><a href="../pages/profile.php?view=personal">Minha conta ↗</a><a href="../index.php">Visitar SØLID ↗</a><small>Uma marca. Todos os pedidos.</small></aside>
 <main><header><div><span class="eyebrow">SØLID / OPERAÇÃO</span><h1 id="title">Visão geral</h1></div><button data-view="new" class="primary">+ Novo Pedido</button></header><p id="connection" role="status">Carregando pedidos…</p><div id="alerts" role="status" aria-live="polite"></div>
 <section id="dashboard"><div class="section-heading"><h2>Seu negócio em movimento.</h2><span>Site + WhatsApp</span></div><div id="metrics" class="metrics"></div></section>
 <section id="order-section"><div class="section-heading"><h2>Central de pedidos</h2><button id="export">Exportar CSV</button></div><form id="filters" class="filters"><label>Pesquisar<input name="q" placeholder="Nome, pedido ou telefone" maxlength="150"></label><label>Status<select name="status" id="status-filter"><option value="">Todos</option></select></label><label>Origem<select name="origin"><option value="">Todos os canais</option><option value="site">Site</option><option value="whatsapp">WhatsApp</option></select></label><label>Desde<input type="date" name="from"></label><label>Até<input type="date" name="to"></label></form><p class="muted">Indicadores seguem os filtros. Lista limitada aos 500 pedidos mais recentes do filtro.</p><div id="orders" class="orders"></div></section>

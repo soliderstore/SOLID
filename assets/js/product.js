@@ -2,7 +2,8 @@ const params = new URLSearchParams(window.location.search);
 
 const id = Number(params.get("id"));
 
-const product = PRODUCTS.find(item => item.id === id);
+const productCatalogAvailable = typeof PRODUCTS !== "undefined" && Array.isArray(PRODUCTS);
+const product = productCatalogAvailable ? PRODUCTS.find(item => item.id === id) : null;
 
 const container = document.querySelector("#product-container");
 
@@ -12,9 +13,9 @@ if (!container) {
 
 } else if (!product) {
 
-    container.innerHTML = `
-        <h1>Produto não encontrado.</h1>
-    `;
+    const title = document.createElement("h1");
+    title.textContent = productCatalogAvailable ? "Produto não encontrado." : "Não foi possível carregar o produto.";
+    container.replaceChildren(title);
 
 } else {
 

@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store, private');
 session_start([
     'cookie_httponly' => true,
     'cookie_samesite' => 'Lax',
@@ -64,7 +65,7 @@ function userData(array $user): array
         'neighborhood' => $user['neighborhood'],
         'city' => $user['city'],
         'newsletter' => (bool)$user['newsletter'],
-        'couponUsed' => (bool)$user['coupon_used'],
+        'couponUsed' => (bool)($user['coupon_used'] ?? false),
         'profileImage' => $user['profile_image'] ?? '',
     ];
 }
@@ -101,11 +102,21 @@ function imageValue(array $data, string $current = ''): string
     return $image;
 }
 
+$data = input();
+$action = (string)($data['action'] ?? '');
+
+if ($action === 'logout') {
+    $_SESSION = [];
+    session_destroy();
+    respond(['ok' => true]);
+}
+
+if ($action === 'session' && empty($_SESSION['user_id'])) {
+    respond(['ok' => false, 'message' => 'Faça login para continuar.'], 401);
+}
+
 try {
     $db = database();
-    $data = input();
-    $action = (string)($data['action'] ?? '');
-
     if ($action === 'register') {
         $limits = ['name' => 50, 'email' => 50, 'password' => 50, 'phone' => 15,
             'cpf' => 14, 'zip' => 9, 'address' => 50, 'number' => 50,
@@ -223,12 +234,6 @@ try {
         respond(['ok' => true, 'user' => userData($updatedUser), 'newsletterMessage' => $newsletterMessage]);
     }
 
-    if ($action === 'logout') {
-        $_SESSION = [];
-        session_destroy();
-        respond(['ok' => true]);
-    }
-
     respond(['ok' => false, 'message' => 'Ação inválida.'], 400);
 } catch (PDOException $error) {
     if ((int)($error->errorInfo[1] ?? 0) === 1062) {
@@ -236,6 +241,9 @@ try {
         respond(['ok' => false, 'message' => "Este {$field} já está em uso."], 409);
     }
     error_log('Account database error: ' . $error->getMessage());
+    if ($action === 'login' || $action === 'session') {
+        respond(['ok' => false, 'message' => 'O serviço de login está indisponível. Tente novamente mais tarde.'], 503);
+    }
     respond([
         'ok' => false,
         'message' => 'Não foi possível salvar os dados. Tente novamente mais tarde.',

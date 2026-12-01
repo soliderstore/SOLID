@@ -5,8 +5,16 @@ header('Cache-Control: no-store, private');header('Content-Type: application/jso
 require __DIR__.'/../lib/catalog.php';require __DIR__.'/../lib/admin-orders.php';
 function respond(array $v,int $status=200): never {http_response_code($status);echo json_encode($v,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);exit;}
 try{
- $db=database();$actor=(int)($_SESSION['user_id']??0);
- try{adminActor($db,$actor);}catch(RuntimeException $e){respond(['ok'=>false,'message'=>'Entre com uma conta administrativa e conclua a troca de senha.'],403);}
+ $actor = (int)($_SESSION['user_id'] ?? 0);
+ if ($actor === 0) respond(['ok' => false, 'message' => 'Entre com uma conta administrativa.'], 403);
+ $db = database();
+ try {
+     adminActor($db, $actor);
+ } catch (PDOException $error) {
+     throw $error;
+ } catch (RuntimeException $error) {
+     respond(['ok' => false, 'message' => 'Entre com uma conta administrativa e conclua a troca de senha.'], 403);
+ }
  $_SESSION['admin_csrf']??=bin2hex(random_bytes(32));$token=$_SESSION['admin_csrf'];session_write_close();
  if($_SERVER['REQUEST_METHOD']==='POST'){
   $data=json_decode(file_get_contents('php://input'),true);if(!is_array($data)||!hash_equals($token,(string)($data['token']??'')))respond(['ok'=>false,'message'=>'Sessão expirada. Atualize a página.'],403);

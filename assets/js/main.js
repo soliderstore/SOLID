@@ -2,6 +2,7 @@ const storefrontRoot = new URL("../../", document.currentScript.src).pathname;
 
 document.addEventListener("DOMContentLoaded", () => {
     const pageUrl = page => page === "index" ? storefrontRoot : `${storefrontRoot}pages/${page}.php`;
+    const adminUrl = `${storefrontRoot}admin/index.php`;
     let header = document.querySelector(".header");
 
     if (!header) {
@@ -27,7 +28,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <div class="actions">
                     <a href="${pageUrl("wishlist")}" aria-label="Favoritos"><i class="fa-regular fa-heart"></i></a>
                     <a href="${pageUrl("cart")}" aria-label="Carrinho"><i class="fa-solid fa-bag-shopping"></i></a>
-                    <a href="${pageUrl("login")}" aria-label="Entrar"><i class="fa-regular fa-user"></i></a>
+                    <a href="${pageUrl("login")}" data-account-link aria-label="Entrar"><i class="fa-regular fa-user"></i></a>
                 </div>
             </div>`;
         document.body.prepend(header);
@@ -38,6 +39,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const internalPages = new Set(["index", "shop", "collections", "about", "contact", "wishlist", "cart", "login", "register", "profile", "checkout"]);
     header.querySelectorAll('a[href]').forEach(link => {
+        if (link.pathname === adminUrl) return;
         const href = link.getAttribute("href");
         if (!href || /^(https?:|mailto:|tel:|#)/i.test(href)) return;
         const filename = href.split("/").pop().split(/[?#]/)[0];
@@ -48,7 +50,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Protege também links criados dinamicamente por carrinho, favoritos e checkout.
     document.addEventListener("click", event => {
         const link = event.target.closest("a[href]");
-        if (!link || link.target === "_blank") return;
+        if (!link || link.target === "_blank" || link.pathname === adminUrl) return;
         const href = link.getAttribute("href");
         if (!href || /^(https?:|mailto:|tel:|#)/i.test(href)) return;
         const [path, suffix = ""] = href.split(/(?=[?#])/);
@@ -62,17 +64,22 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
+    const accountLink = actions?.querySelector('[data-account-link]') || actions?.children[2];
+    if (accountLink) {
+        accountLink.dataset.accountLink = '';
+        accountLink.href = `${pageUrl("login")}?next=account`;
+    }
+
     try {
         const account = JSON.parse(localStorage.getItem("solid-account"));
         const isLoggedIn = localStorage.getItem("solid-session") === "active" && account;
-        const accountLink = actions?.children[2];
 
         if (isLoggedIn && accountLink) {
-            accountLink.href = pageUrl(account.isAdmin ? "admin" : "profile");
+            accountLink.href = account.isAdmin ? adminUrl : pageUrl("profile");
             accountLink.setAttribute("aria-label", account.isAdmin ? "Administração" : "Minha conta");
             if (account.isAdmin && menu && !menu.querySelector('[data-admin-link]')) {
                 const adminLink = document.createElement('a');
-                adminLink.href = pageUrl('admin');
+                adminLink.href = adminUrl;
                 adminLink.textContent = 'Admin';
                 adminLink.dataset.adminLink = '';
                 menu.append(adminLink);
@@ -99,14 +106,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const mobileActions = document.createElement("div");
     mobileActions.className = "mobile-menu-actions";
-    const avatarImage = actions.children[2]?.querySelector("img");
+    const avatarImage = accountLink?.querySelector("img");
     const mobileAccount = avatarImage
         ? `<img class="mobile-account-avatar" src="${avatarImage.src}" alt=""> Minha conta`
         : '<i class="fa-regular fa-user"></i> Minha conta';
     mobileActions.innerHTML = `
         <a href="${actions.children[0]?.getAttribute("href") || "wishlist.php"}"><i class="fa-regular fa-heart"></i> Favoritos</a>
         <a href="${actions.children[1]?.getAttribute("href") || "cart.php"}"><i class="fa-solid fa-bag-shopping"></i> Carrinho</a>
-        <a href="${actions.children[2]?.getAttribute("href") || "login.php"}">${mobileAccount}</a>`;
+        <a href="${accountLink?.getAttribute("href") || pageUrl("login")}" data-account-link>${mobileAccount}</a>`;
     menu.append(mobileActions);
 
     // A navegação móvel usa os mesmos destinos do menu principal.
@@ -125,12 +132,15 @@ document.addEventListener("DOMContentLoaded", () => {
     const currentPath = window.location.pathname.replace(/\/index\.php$/, '/');
     dockItems.forEach(item => {
         const link = document.createElement('a');
-        link.href = item.account ? actions.children[2].href : pageUrl(item.page);
-        if (item.account) link.classList.add('mobile-dock-account');
+        link.href = item.account ? accountLink?.href || pageUrl("login") : pageUrl(item.page);
+        if (item.account) {
+            link.classList.add('mobile-dock-account');
+            link.dataset.accountLink = '';
+        }
         const icon = document.createElement('span');
         icon.className = 'mobile-dock-icon';
         icon.innerHTML = `<i class="fa-solid ${item.icon}" aria-hidden="true"></i>`;
-        const avatar = item.account ? actions.children[2].querySelector('img') : null;
+        const avatar = item.account ? avatarImage : null;
         if (avatar) {
             const dockAvatar = avatar.cloneNode(true);
             dockAvatar.width = 40;
