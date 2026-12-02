@@ -40,38 +40,51 @@ function renderDetail(){const o=state.orders.find(o=>Number(o.id)===selectedId);
 $('#close-detail').onclick=()=>$('#detail').close();$('#detail').addEventListener('close',()=>selectedId=null);
 let debounce;$('#filters').addEventListener('input',()=>{clearTimeout(debounce);debounce=setTimeout(refresh,300);});$('#filters').onsubmit=e=>{e.preventDefault();refresh();};
 $('#export').onclick=()=>{if(!state)return;const safe=v=>{v=String(v??'');if(/^[=+@\-\t\r]/.test(v))v="'"+v;return '"'+v.replaceAll('"','""')+'"';};const rows=[['Pedido','Cliente','Telefone','Origem','Status','Pagamento','Total','Data'],...state.orders.map(o=>[o.code,o.customer.name,o.customer.phone,o.origin,state.statuses[o.status],state.payments[o.payment_status],(o.total_cents/100).toFixed(2),o.created_at])];const url=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(safe).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='solid-pedidos-filtrados.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
-const installButton=$('#install'),installHelp=$('#install-help'),installStatus=$('#install-status');
-let installPrompt=null;
-function showInstalledApp(){
- installPrompt=null;
- installButton.hidden=true;
- installHelp.hidden=true;
- installStatus.textContent='SØLID Admin instalado.';
+const installButtons = document.querySelectorAll('[data-install-app]');
+const installHelp = $('#install-help');
+let installPrompt = null;
+
+function showInstalledApp() {
+    installPrompt = null;
+    installButtons.forEach(button => { button.hidden = true; });
+    if (installHelp.open) installHelp.close();
+    $('#install-status').textContent = 'SØLID Admin instalado.';
 }
-if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true){
- showInstalledApp();
-}else{
- window.addEventListener('beforeinstallprompt',event=>{
-  event.preventDefault();
-  installPrompt=event;
-  installButton.hidden=false;
- });
- window.addEventListener('appinstalled',showInstalledApp);
+
+function showInstallHelp() {
+    if (!installButtons[0].hidden && !installHelp.open) installHelp.showModal();
 }
-installButton.addEventListener('click',async()=>{
- if(!installPrompt)return;
- const prompt=installPrompt;
- installPrompt=null;
- installButton.disabled=true;
- try{
-  await prompt.prompt();
- }catch{
-  installStatus.textContent='O navegador não abriu o instalador. Use as opções abaixo.';
- }finally{
-  installButton.disabled=false;
-  installButton.hidden=!installPrompt;
- }
-});
+
+$('#install-https').hidden = window.isSecureContext;
+if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) {
+    showInstalledApp();
+} else {
+    window.addEventListener('beforeinstallprompt', event => {
+        event.preventDefault();
+        installPrompt = event;
+    });
+    window.addEventListener('appinstalled', showInstalledApp);
+}
+
+installButtons.forEach(button => button.addEventListener('click', async () => {
+    if (!installPrompt) {
+        showInstallHelp();
+        return;
+    }
+
+    const prompt = installPrompt;
+    installPrompt = null;
+    installButtons.forEach(button => { button.disabled = true; });
+    try {
+        await prompt.prompt();
+        const choice = await prompt.userChoice;
+        if (choice?.outcome !== 'accepted') showInstallHelp();
+    } catch {
+        showInstallHelp();
+    } finally {
+        installButtons.forEach(button => { button.disabled = false; });
+    }
+}));
 $('#notify').onclick=async()=>{if(!('Notification'in window)||!('serviceWorker'in navigator)){message('Este navegador não oferece alertas compatíveis. Use os avisos dentro do painel.');return;}try{const result=await Notification.requestPermission();message(result==='granted'?'Alertas autorizados com o painel aberto.':'Permissão não concedida. Os avisos continuam dentro do painel.');}catch{message('O navegador não permitiu ativar os alertas.',true);}};
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>message('Instalação indisponível. Verifique HTTPS e suporte do navegador.',true));
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>message('O serviço do aplicativo não iniciou. Confira a conexão e abra o painel por HTTPS.',true));
 setView('dashboard');refresh();setInterval(()=>{if(!document.hidden)refresh();},10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});

@@ -39,7 +39,7 @@ Se o e-mail já existir, a conta é promovida e a senha atual é preservada. Uma
 
 ## Instalar
 
-Entre no painel e abra **Configurações**. Quando o navegador disponibiliza o instalador, aparece o botão **Instalar aplicativo**. No Chrome ou Edge, procure também a opção de instalação no menu do navegador. No Safari para iPhone ou iPad, use **Compartilhar → Adicionar à Tela de Início**.
+Entre no painel e toque em **Instalar app** no topo ou em **Instalar aplicativo** em **Configurações**. O botão abre o instalador do navegador quando disponível. As instruções manuais aparecem pelo mesmo botão. No Safari para iPhone ou iPad, use **Compartilhar → Adicionar à Tela de Início** e ative **Abrir como App da Web** se a opção aparecer.
 
 No celular, acesse **Configurações → Gerenciar produtos e fotos** para abrir o cadastro de produtos pelo painel.
 

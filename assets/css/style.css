@@ -17,7 +17,7 @@
 @import url("pages/register.css");
 @import url("pages/wishlist.css");
 @import url("pages/checkout.css");
-@import url("pages/account.css");
+@import url("pages/account.css?v=profile-admin-1");
 
 @import url("responsive.css");
 @import url("pages/cart-list.css");
