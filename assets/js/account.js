@@ -210,13 +210,36 @@ document.addEventListener("DOMContentLoaded", () => {
             <label>WhatsApp<input id="${prefix}-phone" data-phone type="tel" required inputmode="numeric" maxlength="15" value="${escapeHtml(account.phone)}" placeholder="(00) 00000-0000"></label>
             <label class="account-full">E-mail<input id="${prefix}-email" type="email" required value="${escapeHtml(account.email)}" placeholder="nome@exemplo.com"></label>
             <label>CPF <small>(opcional)</small><input id="${prefix}-cpf" data-cpf inputmode="numeric" maxlength="14" type="text" value="${escapeHtml(account.cpf)}" placeholder="000.000.000-00"></label>
-            <label>CEP<input id="${prefix}-zip" data-zip type="text" required inputmode="numeric" maxlength="9" value="${escapeHtml(account.zip)}" placeholder="00000-000"></label>
+            <label>CEP<input id="${prefix}-zip" data-zip type="text" required inputmode="numeric" maxlength="9" pattern="[0-9]{5}-?[0-9]{3}" title="Informe os 8 dígitos do CEP" value="${escapeHtml(account.zip)}" placeholder="00000-000"></label>
             <label class="account-full">Rua / Avenida<input id="${prefix}-address" type="text" required value="${escapeHtml(account.address)}"></label>
-            <label>Número<input id="${prefix}-number" type="text" required value="${escapeHtml(account.number)}"></label>
+            <label>Número<input id="${prefix}-number" type="text" required inputmode="numeric" pattern="[0-9]+" title="Digite apenas números." value="${escapeHtml(account.number)}"></label>
             <label>Complemento <small>(opcional)</small><input id="${prefix}-complement" type="text" value="${escapeHtml(account.complement)}"></label>
             <label>Bairro<input id="${prefix}-neighborhood" type="text" required value="${escapeHtml(account.neighborhood)}"></label>
             <label>Cidade / UF<input id="${prefix}-city" type="text" required value="${escapeHtml(account.city)}" placeholder="Ex.: Belo Horizonte / MG"></label>
         </div>`;
+    }
+
+    function setupFieldLimits(form, preserveLongValues = false) {
+        form.querySelectorAll('input[type="text"], input[type="email"], input[type="password"], input[type="tel"]').forEach(input => {
+            const limit = input.maxLength > 0 ? Math.min(input.maxLength, 50) : 50;
+            input.maxLength = limit;
+            const counter = document.createElement('small');
+            counter.id = `${input.id}-limit`;
+            counter.className = 'account-character-count';
+            input.setAttribute('aria-describedby', [input.getAttribute('aria-describedby'), counter.id].filter(Boolean).join(' '));
+            input.insertAdjacentElement('afterend', counter);
+            const message = `Reduza este campo para até ${limit} caracteres.`;
+            const enforceLimit = () => {
+                if (!preserveLongValues && input.value.length > limit) input.value = input.value.slice(0, limit);
+                const tooLong = input.value.length > limit;
+                if (tooLong || input.validationMessage === message) input.setCustomValidity(tooLong ? message : '');
+                counter.textContent = `${input.value.length}/${limit} caracteres${tooLong ? ` · ${message}` : ''}`;
+                counter.classList.toggle('is-over-limit', tooLong);
+            };
+            input.addEventListener('input', enforceLimit);
+            input.addEventListener('change', enforceLimit);
+            enforceLimit();
+        });
     }
 
     function collect(prefix, current = {}) {
@@ -305,22 +328,7 @@ document.addEventListener("DOMContentLoaded", () => {
             input.addEventListener('blur', validate);
             fieldValidations.push(validate);
         });
-        registerForm.querySelectorAll('input[type="text"], input[type="email"], input[type="password"], input[type="tel"]').forEach(input => {
-            const limit = input.maxLength > 0 ? Math.min(input.maxLength, 50) : 50;
-            input.maxLength = limit;
-            const counter = document.createElement('small');
-            counter.id = `${input.id}-limit`;
-            counter.className = 'account-character-count';
-            input.setAttribute('aria-describedby', [input.getAttribute('aria-describedby'), counter.id].filter(Boolean).join(' '));
-            input.insertAdjacentElement('afterend', counter);
-            const enforceLimit = () => {
-                if (input.value.length > limit) input.value = input.value.slice(0, limit);
-                counter.textContent = `${input.value.length}/${limit} caracteres`;
-            };
-            input.addEventListener('input', enforceLimit);
-            input.addEventListener('change', enforceLimit);
-            enforceLimit();
-        });
+        setupFieldLimits(registerForm);
         registerForm.addEventListener("submit", async event => {
             event.preventDefault();
             const message = document.querySelector("#account-message");
@@ -417,10 +425,12 @@ document.addEventListener("DOMContentLoaded", () => {
     function renderEdit(account) {
         content.innerHTML = `<section class="account-card edit-profile-card"><h1>Editar dados</h1><p>Mantenha suas informações e endereço atualizados.</p><form id="profile-form" class="account-form">${photoPicker(account)}${fields("profile", account)}<label class="newsletter-choice account-full"><input id="profile-newsletter" type="checkbox" ${account.newsletter ? "checked" : ""}> Quero receber lançamentos, promoções e novidades por e-mail.</label><p id="account-message" class="account-message" role="alert"></p><button class="btn-primary" type="submit">Salvar alterações</button><button id="cancel-edit" class="account-cancel" type="button">Cancelar</button></form></section>`;
         const form = document.querySelector("#profile-form"); setupMasks(form);
+        setupFieldLimits(form, true);
         const selectedPhoto = setupPhotoPicker(account);
         document.querySelector("#cancel-edit").addEventListener("click", renderProfile);
         form.addEventListener("submit", async event => {
             event.preventDefault();
+            if (!form.reportValidity()) return;
             const message = document.querySelector("#account-message");
             const updated = collect("profile", account);
             const photo = await selectedPhoto();

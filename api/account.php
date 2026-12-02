@@ -28,6 +28,32 @@ function text(array $data, string $key, bool $required = false): string
     return $value;
 }
 
+function validateAccountFieldLimits(array $data, bool $includePassword = false): void
+{
+    $limits = [
+        'name' => ['Nome completo', 50], 'email' => ['E-mail', 50],
+        'phone' => ['WhatsApp', 15], 'cpf' => ['CPF', 14], 'zip' => ['CEP', 9],
+        'address' => ['Rua / Avenida', 50], 'number' => ['Número', 50],
+        'complement' => ['Complemento', 50], 'neighborhood' => ['Bairro', 50], 'city' => ['Cidade / UF', 50],
+    ];
+    if ($includePassword) $limits['password'] = ['Senha', 50];
+    foreach ($limits as $key => [$label, $limit]) {
+        $value = $data[$key] ?? '';
+        if (!is_string($value) || mb_strlen($value, 'UTF-8') > $limit) {
+            sendJsonResponse(['ok' => false, 'message' => "O campo {$label} aceita até {$limit} caracteres."], 422);
+        }
+    }
+}
+
+function accountResidenceNumber(array $data): string
+{
+    $number = text($data, 'number', true);
+    if (!preg_match('/^[0-9]+$/D', $number)) {
+        sendJsonResponse(['ok' => false, 'message' => 'O número da residência deve conter apenas números.'], 422);
+    }
+    return $number;
+}
+
 function accountCpf(array $data, PDO $db, int $excludeId = 0): string
 {
     $raw = text($data, 'cpf');
@@ -112,20 +138,9 @@ if ($action === 'session' && empty($_SESSION['user_id'])) {
 try {
     $db = database();
     if ($action === 'register') {
-        $limits = ['name' => 50, 'email' => 50, 'password' => 50, 'phone' => 15,
-            'cpf' => 14, 'zip' => 9, 'address' => 50, 'number' => 50,
-            'complement' => 50, 'neighborhood' => 50, 'city' => 50];
-        foreach ($limits as $field => $limit) {
-            $value = (string)($data[$field] ?? '');
-            if (mb_strlen($value, 'UTF-8') > $limit) {
-                sendJsonResponse(['ok' => false, 'message' => 'Os campos do cadastro devem respeitar o limite de caracteres informado (máximo de 50; telefone, CPF e CEP têm limites menores).'], 422);
-            }
-        }
+        validateAccountFieldLimits($data, true);
         $name = text($data, 'name', true);
-        $residenceNumber = text($data, 'number', true);
-        if (!preg_match('/^[0-9]+$/D', $residenceNumber)) {
-            sendJsonResponse(['ok' => false, 'message' => 'O número da residência deve conter apenas números.'], 422);
-        }
+        $residenceNumber = accountResidenceNumber($data);
         $email = strtolower(text($data, 'email', true));
         $password = (string)($data['password'] ?? '');
         $validationError = registrationEmailError($email) ?? registrationCpfError(text($data, 'cpf'));
@@ -206,7 +221,9 @@ try {
 
     if ($action === 'update') {
         $current = currentUser($db);
+        validateAccountFieldLimits($data);
         $name = text($data, 'name', true);
+        $residenceNumber = accountResidenceNumber($data);
         $email = strtolower(text($data, 'email', true));
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) sendJsonResponse(['ok' => false, 'message' => 'Informe um e-mail válido.'], 422);
 
@@ -221,7 +238,7 @@ try {
         }
         $update = $db->prepare('UPDATE users SET name = ?, email = ?, phone = ?, cpf = ?, zip = ?, address = ?, address_number = ?, complement = ?, neighborhood = ?, city = ?, newsletter = ?, profile_image = ? WHERE id = ?');
         $update->execute([
-            $name, $email, text($data, 'phone', true), $cpf, text($data, 'zip', true), text($data, 'address', true), text($data, 'number', true), text($data, 'complement'), text($data, 'neighborhood', true), text($data, 'city', true), !empty($data['newsletter']) ? 1 : 0, imageValue($data, $current['profile_image'] ?? ''), $current['id']
+            $name, $email, text($data, 'phone', true), $cpf, text($data, 'zip', true), text($data, 'address', true), $residenceNumber, text($data, 'complement'), text($data, 'neighborhood', true), text($data, 'city', true), !empty($data['newsletter']) ? 1 : 0, imageValue($data, $current['profile_image'] ?? ''), $current['id']
         ]);
         $updatedUser = currentUser($db);
         $newsletterMessage = newsletterAccountSubscribe($updatedUser, $current);

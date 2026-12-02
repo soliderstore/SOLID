@@ -6,7 +6,7 @@ function money(int $cents): string {return 'R$ '.number_format($cents/100,2,',',
 $filter=(string)($_GET['status']??'');if(!isset($statuses[$filter]))$filter='';
 $from=(string)($_GET['from']??'');$to=(string)($_GET['to']??'');
 foreach(['from','to'] as $dateField){$date=$$dateField;if($date!==''&&(!preg_match('/^\d{4}-\d{2}-\d{2}$/D',$date)||date('Y-m-d',strtotime($date))!==$date))$$dateField='';}
-$conditions=[];$params=[];
+$conditions=["status<>'deleted'"];$params=[];
 if($filter!==''){$conditions[]='status=?';$params[]=$filter;}
 if($from!==''){$conditions[]='created_at>=?';$params[]=$from.' 00:00:00';}
 if($to!==''){$conditions[]='created_at<=?';$params[]=$to.' 23:59:59';}
@@ -14,7 +14,7 @@ $where=$conditions?' WHERE '.implode(' AND ',$conditions):'';
 $count=$db->prepare('SELECT COUNT(*) FROM orders'.$where);$count->execute($params);$orderCount=(int)$count->fetchColumn();
 $page=max(1,min((int)($_GET['page']??1),max(1,(int)ceil($orderCount/30))));
 $ordersQuery=$db->prepare('SELECT * FROM orders'.$where.' ORDER BY id DESC LIMIT 30 OFFSET '.(($page-1)*30));$ordersQuery->execute($params);$orders=$ordersQuery->fetchAll();
-$totals=$db->query("SELECT COUNT(*) AS orders_count, COALESCE(SUM(CASE WHEN payment_status='paid' AND status<>'cancelled' THEN total_cents ELSE 0 END),0) AS revenue, SUM(status='pending') AS pending, SUM(payment_status='paid' AND status<>'cancelled') AS paid_count FROM orders")->fetch();
+$totals=$db->query("SELECT COUNT(*) AS orders_count, COALESCE(SUM(CASE WHEN payment_status='paid' AND status<>'cancelled' THEN total_cents ELSE 0 END),0) AS revenue, SUM(status='pending') AS pending, SUM(payment_status='paid' AND status<>'cancelled') AS paid_count FROM orders WHERE status<>'deleted'")->fetch();
 $customersCount=(int)$db->query('SELECT COUNT(*) FROM users WHERE is_admin=0')->fetchColumn();
 $stockCount=0;foreach($products as $row){$product=json_decode($row['data'],true);if($row['active']&&$product['stock']<=5)$stockCount++;}
 ?>

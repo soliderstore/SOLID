@@ -1,5 +1,9 @@
 <?php
 declare(strict_types=1);
+
+const SITE_ORDER_FIELD_LIMIT = 250;
+const SITE_ORDER_NOTES_LIMIT = 2000;
+
 function createOrder(PDO $db, int $userId, array $data): array {
     $key = (string)($data['requestKey'] ?? '');
     if (!preg_match('/^[a-zA-Z0-9-]{16,64}$/D', $key)) throw new RuntimeException('Identificador de pedido inválido. Atualize a página.');
@@ -14,9 +18,20 @@ function createOrder(PDO $db, int $userId, array $data): array {
         $customer = $data['customer'] ?? [];
         if (!is_array($customer)) throw new RuntimeException('Confira seus dados de entrega.');
         $snapshot = [];
-        foreach (['name','phone','email','cpf','address','number','complement','neighborhood','zip','city','delivery','payment','paymentDetails','notes'] as $field) {
+        $customerLabels = [
+            'name' => 'Nome completo', 'phone' => 'WhatsApp', 'email' => 'E-mail', 'cpf' => 'CPF',
+            'address' => 'Rua / Avenida', 'number' => 'Número', 'complement' => 'Complemento',
+            'neighborhood' => 'Bairro', 'zip' => 'CEP', 'city' => 'Cidade / UF',
+            'delivery' => 'Recebimento', 'payment' => 'Forma de pagamento',
+            'paymentDetails' => 'Detalhes do pagamento', 'notes' => 'Observações do pedido',
+        ];
+        foreach ($customerLabels as $field => $label) {
             $value = $customer[$field] ?? '';
-            if (!is_string($value) || mb_strlen($value)>($field==='notes'?2000:250)) throw new RuntimeException('Confira os dados do cliente.');
+            $limit = $field === 'notes' ? SITE_ORDER_NOTES_LIMIT : SITE_ORDER_FIELD_LIMIT;
+            if (!is_string($value)) throw new RuntimeException("Confira o campo \"{$label}\".");
+            if (mb_strlen($value, 'UTF-8') > $limit) {
+                throw new RuntimeException("O campo \"{$label}\" aceita até {$limit} caracteres.");
+            }
             $snapshot[$field] = trim($value);
         }
         foreach (['name','phone','email','address','number','neighborhood','zip','city','delivery','payment'] as $field) if ($snapshot[$field]==='') throw new RuntimeException('Complete os dados de entrega e pagamento.');

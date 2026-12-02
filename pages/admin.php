@@ -39,7 +39,7 @@ if (isset($_GET['export']) && !$admin['must_change_password']) {
         foreach($db->query('SELECT id,name,email,phone,newsletter,created_at FROM users ORDER BY id') as $row) fputcsv($output,array_map($safe,array_values($row)),';');
     } else {
         fputcsv($output,['Pedido','Cliente','Email','WhatsApp','Status','Subtotal','Desconto','Total produtos','Data','Itens'],';');
-        foreach($db->query('SELECT * FROM orders ORDER BY id DESC') as $row) {
+        foreach($db->query("SELECT * FROM orders WHERE status<>'deleted' ORDER BY id DESC") as $row) {
             $c=json_decode($row['customer'],true);$items=json_decode($row['items'],true);
             $values=[$row['code'],$c['name'],$c['email'],$c['phone'],$row['status'],number_format($row['subtotal_cents']/100,2,',',''),number_format($row['discount_cents']/100,2,',',''),number_format($row['total_cents']/100,2,',',''),$row['created_at'],implode(' | ',array_map(fn($i)=>$i['quantity'].'x '.$i['name'].' / '.$i['size'].' / '.$i['color'],$items))];
             fputcsv($output,array_map($safe,$values),';');

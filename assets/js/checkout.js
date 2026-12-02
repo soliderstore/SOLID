@@ -10,8 +10,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const cpfInput = document.querySelector("#customer-cpf");
     const zipInput = document.querySelector("#customer-zip");
     const emailInput = document.querySelector("#customer-email");
+    const notesInput = document.querySelector("#customer-notes");
+    const notesCount = document.querySelector("#checkout-notes-count");
     const checkoutMessage = document.querySelector("#checkout-message");
     const submitButton = form?.querySelector(".checkout-submit");
+    const confirmation = document.querySelector("#checkout-confirmation");
 
     function isValidCpf(value) {
         const valueDigits = digits(value, 11);
@@ -28,7 +31,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     phoneInput.addEventListener("input", () => {
         phoneInput.value = formatPhone(phoneInput.value);
-        phoneInput.setCustomValidity(digits(phoneInput.value, 11).length === 11 ? "" : "Digite um WhatsApp válido com DDD.");
+        phoneInput.setCustomValidity([10, 11].includes(digits(phoneInput.value, 11).length) ? "" : "Digite um WhatsApp válido com DDD.");
     });
 
     cpfInput.addEventListener("input", () => {
@@ -46,6 +49,13 @@ document.addEventListener("DOMContentLoaded", () => {
         emailInput.setCustomValidity(isValidEmail ? "" : "Digite um e-mail válido, como nome@exemplo.com.");
     });
 
+    function updateNotesCount() {
+        if (notesCount) notesCount.textContent = `${notesInput.value.length} / ${notesInput.maxLength} caracteres`;
+    }
+    notesInput.addEventListener('input', updateNotesCount);
+    updateNotesCount();
+    window.addEventListener('pageshow', updateNotesCount);
+
     const cart = getCart().filter(item => item.selected !== false);
 
     if (cart.length === 0) {
@@ -58,20 +68,25 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
     }
 
-    const orderSubtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    const lineTotals = cart.map(item => Math.round(Number(item.price) * 100) * Number(item.quantity));
+    const subtotalCents = lineTotals.reduce((sum, cents) => sum + cents, 0);
+    if (lineTotals.some(cents => !Number.isSafeInteger(cents) || cents < 0) || !Number.isSafeInteger(subtotalCents)) {
+        checkoutMessage.textContent = 'Confira os preços no carrinho antes de finalizar o pedido.';
+        submitButton.disabled = true;
+        return;
+    }
     const couponApplied = localStorage.getItem("solid-coupon") === "SOLID10" && localStorage.getItem("solid-first-purchase-used") !== "true";
-    const discountValue = couponApplied ? orderSubtotal * 0.1 : 0;
-    const orderTotal = orderSubtotal - discountValue;
-    itemsContainer.innerHTML = cart.map(item => `
+    const discountCents = couponApplied ? Math.round(subtotalCents * 0.1) : 0;
+    itemsContainer.innerHTML = cart.map((item, index) => `
         <div class="checkout-item">
             <img src="${item.image}" alt="${item.name}">
             <div><strong>${item.quantity}x ${item.name}</strong><small>Tam. ${item.size} · ${item.color}</small></div>
-            <span>${format(item.priceCents / 100 * item.quantity)}</span>
+            <span>${format(lineTotals[index] / 100)}</span>
         </div>`).join("");
     checkoutCoupon.innerHTML = couponApplied
-        ? `<span>Cupom SOLID10</span><strong>− ${format(discountValue)}</strong>`
+        ? `<span>Cupom SOLID10</span><strong>− ${format(discountCents / 100)}</strong>`
         : "";
-    totalElement.textContent = format(orderTotal);
+    totalElement.textContent = format((subtotalCents - discountCents) / 100);
 
     const addressKeys = ['address', 'number', 'complement', 'neighborhood', 'city'];
     const addressFields = addressKeys.map(key => document.querySelector(`#customer-${key}`));
@@ -95,13 +110,11 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
     zipInput.addEventListener('solid:address-result', event => {
-        if (event.detail.found || event.detail.unavailable) {
+        if (digits(zipInput.value, 8).length === 8) {
             confirmedZip = digits(zipInput.value, 8);
             revealAddress(true);
             zipInput.setCustomValidity('');
             document.querySelector(event.detail.found ? '#customer-number' : '#customer-address').focus();
-        } else {
-            zipInput.setCustomValidity('CEP não encontrado. Confira os números informados.');
         }
     });
     const changeAddress = document.createElement('button');
@@ -110,7 +123,7 @@ document.addEventListener("DOMContentLoaded", () => {
     changeAddress.textContent = 'Escolher endereço de entrega';
     zipInput.closest('label').before(changeAddress);
     function chooseAddress(user) {
-        const saved = ['zip', 'address', 'number', 'neighborhood', 'city'].every(key => user[key]);
+        const saved = digits(user.zip || '', 8).length === 8 && ['address', 'number', 'neighborhood', 'city'].every(key => user[key]);
         const dialog = document.createElement('dialog');
         dialog.className = 'purchase-auth-modal';
         dialog.setAttribute('aria-labelledby', 'delivery-choice-title');
@@ -129,6 +142,7 @@ document.addEventListener("DOMContentLoaded", () => {
         dialog.querySelector('[data-new]').addEventListener('click', () => {
             confirmedZip = '';
             zipInput.value = '';
+            zipInput.dispatchEvent(new Event('input', { bubbles: true }));
             addressFields.forEach(input => { input.value = ''; });
             revealAddress(false);
             dialog.close();
@@ -149,10 +163,26 @@ document.addEventListener("DOMContentLoaded", () => {
         chooseAddress(user);
     }, { once: true });
 
+    form.addEventListener('invalid', event => {
+        checkoutMessage.textContent = event.target.validationMessage;
+    }, true);
+
     form.addEventListener("submit", async event => {
         event.preventDefault();
+        if (submitButton.disabled) return;
 
         checkoutMessage.textContent = "";
+        // Browser autofill and saved addresses can set values longer than maxlength.
+        const longField = Array.from(form.querySelectorAll('[maxlength]')).find(field =>
+            !field.disabled && field.value.length > field.maxLength
+        );
+        if (longField) {
+            const label = longField.labels[0].firstChild.textContent.trim();
+            checkoutMessage.textContent = `O campo "${label}" aceita até ${longField.maxLength} caracteres.`;
+            longField.focus();
+            return;
+        }
+
         submitButton.disabled = true;
         try {
             if (!await window.solidPurchaseAuth.requireLogin()) return;
@@ -203,7 +233,8 @@ document.addEventListener("DOMContentLoaded", () => {
             const signature = JSON.stringify({ customer, cart, couponApplied });
             if (sessionStorage.getItem('solid-order-signature') !== signature) sessionStorage.removeItem('solid-order-request');
             sessionStorage.setItem('solid-order-signature', signature);
-            const requestKey = sessionStorage.getItem('solid-order-request') || crypto.randomUUID();
+            const requestKey = sessionStorage.getItem('solid-order-request') || (crypto.randomUUID?.() ??
+                Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join(''));
             sessionStorage.setItem('solid-order-request', requestKey);
             const response = await fetch(ordersUrl, {
                 method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
@@ -220,7 +251,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         const orderCode = savedOrder.code;
         const orderItems = savedOrder.items.map(item =>
-            `• ${item.quantity}x ${item.name} (Tam: ${item.size} | Cor: ${item.color}) — ${format(item.price * item.quantity)}`
+            `• ${item.quantity}x ${item.name} (Tam: ${item.size} | Cor: ${item.color}) — ${format(item.priceCents * item.quantity / 100)}`
         ).join("\n");
 
         const discountLine = savedOrder.discount > 0 ? `\nCupom SOLID10: − ${format(savedOrder.discount)}` : "";
@@ -230,13 +261,12 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         localStorage.removeItem('solid-cart');
         sessionStorage.removeItem('solid-order-request');
-        submitButton.textContent = 'Pedido registrado';
-        const whatsappLink = document.createElement('a');
+        submitButton.hidden = true;
+        const whatsappLink = confirmation.querySelector('a');
         whatsappLink.href = 'https://wa.me/5531998244421?text=' + encodeURIComponent(message);
-        whatsappLink.target = '_blank'; whatsappLink.rel = 'noopener';
-        whatsappLink.textContent = 'Abrir WhatsApp para combinar pagamento e entrega';
-        checkoutMessage.textContent = 'Pedido ' + orderCode + ' registrado. ';
-        checkoutMessage.append(whatsappLink);
-        window.open(`https://wa.me/5531998244421?text=${encodeURIComponent(message)}`, "_blank", "noopener");
+        confirmation.querySelector('p').textContent = `Pedido ${orderCode} registrado. Abra o WhatsApp para combinar o pagamento e a entrega.`;
+        confirmation.hidden = false;
+        confirmation.focus();
+        window.open(whatsappLink.href, '_blank', 'noopener');
     });
 });

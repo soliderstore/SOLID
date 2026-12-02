@@ -4,6 +4,24 @@ require_once __DIR__ . '/admin-access.php';
 
 const ADMIN_STATUSES=['pending'=>'Pendente','confirmed'=>'Confirmado','preparing'=>'Em preparação','ready'=>'Pronto para envio','shipped'=>'Enviado','delivered'=>'Entregue','cancelled'=>'Cancelado'];
 const PAYMENT_STATUSES=['pending'=>'Pendente','paid'=>'Pago','failed'=>'Falhou','refunded'=>'Reembolsado'];
+const ORDER_RESERVED_STATUSES = ['pending', 'confirmed', 'preparing', 'ready'];
+
+function releaseOrderStock(PDO $db, string $orderItems): void
+{
+    $items = json_decode($orderItems, true, 512, JSON_THROW_ON_ERROR);
+    usort($items, static fn(array $a, array $b): int => $a['id'] <=> $b['id']);
+    $findProduct = $db->prepare('SELECT data FROM products WHERE id=? FOR UPDATE');
+    $updateProduct = $db->prepare('UPDATE products SET data=? WHERE id=?');
+    foreach ($items as $item) {
+        $findProduct->execute([$item['id']]);
+        $json = $findProduct->fetchColumn();
+        if ($json === false) continue;
+        $product = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+        $product['stock'] += $item['quantity'];
+        $updateProduct->execute([json_encode($product, JSON_THROW_ON_ERROR), $item['id']]);
+    }
+}
+
 function orderAudit(PDO $db,int $id,int $actor,string $message): void {
  $db->prepare('INSERT INTO order_history(order_id,admin_id,message) VALUES(?,?,?)')->execute([$id,$actor,$message]);
  $db->prepare('INSERT INTO admin_events(user_id,message) VALUES(?,?)')->execute([$actor,'Pedido #'.$id.': '.$message]);
@@ -28,7 +46,7 @@ function saveManualOrder(PDO $db,int $actor,array $data): array {
   // Serialize writes per administrator and make repeated submissions idempotent.
   $db->prepare('SELECT id FROM users WHERE id=? FOR UPDATE')->execute([$actor]);
   $q=$db->prepare('SELECT * FROM orders WHERE user_id=? AND request_key=?');$q->execute([$actor,$key]);if(!$id&&($existing=$q->fetch())){$db->commit();return $existing;}
-  $old=null;if($id){$q=$db->prepare('SELECT * FROM orders WHERE id=? FOR UPDATE');$q->execute([$id]);$old=$q->fetch();if(!$old||$old['origin']!=='whatsapp'||in_array($old['status'],['shipped','delivered','cancelled'],true))throw new RuntimeException('Este pedido não pode ser editado.');if((int)($data['revision']??0)!==(int)$old['revision'])throw new RuntimeException('Pedido alterado por outro administrador. Atualize antes de salvar.');}
+  $old=null;if($id){$q=$db->prepare('SELECT * FROM orders WHERE id=? FOR UPDATE');$q->execute([$id]);$old=$q->fetch();if(!$old||$old['origin']!=='whatsapp'||!in_array($old['status'],ORDER_RESERVED_STATUSES,true))throw new RuntimeException('Este pedido não pode ser editado.');if((int)($data['revision']??0)!==(int)$old['revision'])throw new RuntimeException('Pedido alterado por outro administrador. Atualize antes de salvar.');}
   $previous=$old?json_decode($old['items'],true):[];$used=[];$stock=[];$items=[];$subtotal=0;
   foreach($previous as $item)$used[(int)$item['id']]=-(int)$item['quantity'];
   foreach($requested as $item){if(!is_array($item))throw new RuntimeException('Produto inválido.');$pid=filter_var($item['id']??0,FILTER_VALIDATE_INT);$qty=filter_var($item['quantity']??0,FILTER_VALIDATE_INT);if(!$pid||!$qty||$qty<1||$qty>1000)throw new RuntimeException('Produto ou quantidade inválida.');$used[$pid]=($used[$pid]??0)+$qty;}
@@ -44,7 +62,7 @@ function saveManualOrder(PDO $db,int $actor,array $data): array {
 }
 function adminUpdateOrder(PDO $db,int $id,int $actor,array $data): void {
  adminActor($db,$actor);$db->beginTransaction();try{
- $q=$db->prepare('SELECT * FROM orders WHERE id=? FOR UPDATE');$q->execute([$id]);$o=$q->fetch();if(!$o)throw new RuntimeException('Pedido não encontrado.');
+ $q=$db->prepare('SELECT * FROM orders WHERE id=? FOR UPDATE');$q->execute([$id]);$o=$q->fetch();if(!$o||$o['status']==='deleted')throw new RuntimeException('Pedido não encontrado.');
  if(isset($data['revision'])&&(int)$data['revision']!==(int)$o['revision'])throw new RuntimeException('Pedido alterado. Atualize e tente novamente.');
  $status=(string)($data['status']??$o['status']);$payment=(string)($data['payment_status']??$o['payment_status']);
  if(!isset(ADMIN_STATUSES[$status])||!isset(PAYMENT_STATUSES[$payment]))throw new RuntimeException('Status inválido.');
@@ -52,8 +70,40 @@ function adminUpdateOrder(PDO $db,int $id,int $actor,array $data): void {
  if($status!==$o['status']&&!in_array($status,$next[$o['status']]??[],true))throw new RuntimeException('Essa mudança de status não é permitida.');
  if($status==='cancelled'&&$o['status']!=='cancelled'){
  if(empty($data['confirm_cancel']))throw new RuntimeException('Confirme o cancelamento.');
- $items=json_decode($o['items'],true);usort($items,fn($a,$b)=>$a['id']<=>$b['id']);foreach($items as $i){$q=$db->prepare('SELECT data FROM products WHERE id=? FOR UPDATE');$q->execute([$i['id']]);if($json=$q->fetchColumn()){$p=json_decode($json,true);$p['stock']+=$i['quantity'];$db->prepare('UPDATE products SET data=? WHERE id=?')->execute([json_encode($p),$i['id']]);}}
+ releaseOrderStock($db, $o['items']);
  }
  if($status!==$o['status']||$payment!==$o['payment_status']){$db->prepare('UPDATE orders SET status=?,payment_status=?,revision=revision+1 WHERE id=?')->execute([$status,$payment,$id]);orderAudit($db,$id,$actor,'Status '.$o['status'].' → '.$status.'; pagamento '.$o['payment_status'].' → '.$payment.' (conferência manual)');}
  $db->commit();}catch(Throwable $e){if($db->inTransaction())$db->rollBack();throw $e;}
+}
+
+function adminDeleteOrder(PDO $db, int $id, int $actor, array $data): void
+{
+    adminActor($db, $actor);
+    if (($data['confirm_delete'] ?? false) !== true) {
+        throw new RuntimeException('Confirme a exclusão do pedido.');
+    }
+
+    $db->beginTransaction();
+    try {
+        $query = $db->prepare('SELECT status, payment_status, revision, items FROM orders WHERE id=? FOR UPDATE');
+        $query->execute([$id]);
+        $order = $query->fetch();
+        if (!$order) throw new RuntimeException('Pedido não encontrado.');
+
+        if ($order['status'] !== 'deleted') {
+            if ((int) ($data['revision'] ?? 0) !== (int) $order['revision']) {
+                throw new RuntimeException('Pedido alterado. Atualize e tente novamente.');
+            }
+            if (in_array($order['status'], ORDER_RESERVED_STATUSES, true)) {
+                releaseOrderStock($db, $order['items']);
+            }
+            $db->prepare("UPDATE orders SET status='deleted', revision=revision+1 WHERE id=?")->execute([$id]);
+            orderAudit($db, $id, $actor, 'Pedido excluído do painel; status anterior: '
+                . $order['status'] . '; pagamento: ' . $order['payment_status']);
+        }
+        $db->commit();
+    } catch (Throwable $error) {
+        if ($db->inTransaction()) $db->rollBack();
+        throw $error;
+    }
 }

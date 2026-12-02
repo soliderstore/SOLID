@@ -7,6 +7,38 @@
     gap: 8px;
 }
 
+.orders {
+    grid-template-columns: minmax(0, 1fr);
+}
+.order-card {
+    min-width: 0;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "customer channel status total";
+    overflow-wrap: anywhere;
+}
+.order-customer { grid-area: customer; }
+.order-channel { grid-area: channel; }
+.order-status { grid-area: status; }
+.order-total { grid-area: total; text-align: right; }
+#detail-content, .notice { overflow-wrap: anywhere; }
+#detail-content .product-line > div { min-width: 0; }
+.order-notes { white-space: pre-wrap; }
+.detail-heading {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+}
+.detail-heading h2 { margin: 0; }
+button.danger { color: #ffbec5; border-color: #e9828b; }
+button.danger:hover { background: #41272d; }
+
 @media (max-width: 760px) {
     .header-actions button { padding: 10px; font-size: 12px; }
+    .order-card {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+        grid-template-areas: "customer status" "customer total";
+        align-items: start;
+    }
+    .order-status { justify-self: end; }
 }
