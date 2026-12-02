@@ -21,7 +21,7 @@ O XAMPP continua usando a configuração local ou as variáveis `DB_HOST`, `DB_N
 UPDATE users SET is_admin = 1 WHERE email = 'administrador@exemplo.com';
 ```
 
-Entre na loja com essa conta e abra o ícone de conta para acessar o painel. [Recursos disponíveis no plano gratuito](https://forum.infinityfree.com/t/what-can-i-do-with-my-hosting-account/49316)
+Entre na loja com essa conta e clique em **Admin** no menu superior para acessar o painel. [Recursos disponíveis no plano gratuito](https://forum.infinityfree.com/t/what-can-i-do-with-my-hosting-account/49316)
 
 ## Transferir os produtos da loja
 

@@ -1,6 +1,6 @@
 # Administração da loja
 
-Acesse `/pages/login.php` com a conta administradora. O login direciona essa conta para `/pages/admin.php`. Clientes comuns não têm acesso ao painel, mesmo alterando o armazenamento do navegador ou enviando formulários diretamente.
+Acesse `/pages/login.php` com a conta administradora. Em Minha conta, clique em **Admin** no menu superior para abrir o painel. Clientes comuns não têm acesso ao painel, mesmo alterando o armazenamento do navegador ou enviando formulários diretamente.
 
 No ambiente local, `cw42164@gmail.com` é administrador e mantém sua senha anterior.
 
@@ -41,7 +41,7 @@ Dados criados para verificação foram removidos, e os avisos e textos originais
 
 ## Vendas e pedidos
 
-A conta administradora acessa o painel ao abrir Minha conta. O menu público mostra Admin para essa conta. A visão geral soma apenas pedidos pagos, enviados ou concluídos como vendas confirmadas; pedidos pendentes e cancelados ficam fora desse valor. Clientes e pedidos podem ser exportados em CSV.
+A conta administradora acessa vendas e pedidos pelo botão **Admin** no menu superior da loja. A visão geral soma apenas pedidos pagos, enviados ou concluídos como vendas confirmadas; pedidos pendentes e cancelados ficam fora desse valor. Clientes e pedidos podem ser exportados em CSV.
 
 Aplique `database/sql/orders.sql` em instalações existentes. O script `setup-admin.php` também aplica essa estrutura. Para verificar regras de preços, cupom, idempotência, estoque, transições e cancelamento, execute `php scripts/test-orders.php` em um ambiente de teste. Ele remove seus próprios registros ao terminar.
 

@@ -53,7 +53,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const googleParams = new URLSearchParams(window.location.search);
     const next = googleParams.get("next");
     const destination = next === "checkout" ? "checkout.php" : "profile.php";
-    const accountDestination = user => user.isAdmin ? adminUrl : destination;
+    const accountDestination = user => next === "admin" && user.isAdmin ? adminUrl : destination;
     document.querySelectorAll('[data-google-login]').forEach(link => {
         if (destination === 'checkout.php') link.href += '?next=checkout';
     });
@@ -374,11 +374,7 @@ document.addEventListener("DOMContentLoaded", () => {
             clearSession();
         }
         if (!account) { content.innerHTML = `<div class="account-card account-empty"><i class="fa-regular fa-user"></i><h2>Entre na sua conta</h2><p>Faça login ou crie uma conta para acessar este espaço.</p><a href="login.php" class="btn-primary">Entrar</a><a href="register.php" class="btn-secondary">Criar conta</a></div>`; return; }
-        if (account.isAdmin && new URLSearchParams(window.location.search).get('view') !== 'personal') {
-            window.location.replace(adminUrl);
-            return;
-        }
-        content.innerHTML = `<div class="account-card profile-card">${photoPicker(account)}<span>MINHA CONTA</span><h2>Olá, ${escapeHtml(account.name.split(" ")[0])}!</h2><p>${escapeHtml(account.email)}</p><div class="profile-data"><div><small>WhatsApp</small><strong>${escapeHtml(account.phone)}</strong></div><div><small>Endereço</small><strong>${escapeHtml(account.address)}, ${escapeHtml(account.number)}${account.complement ? ` - ${escapeHtml(account.complement)}` : ""}<br>${escapeHtml(account.neighborhood)} · ${escapeHtml(account.city)}<br>CEP: ${escapeHtml(account.zip)}</strong></div><div><small>Novidades por e-mail</small><strong>${account.newsletter ? "Ativadas" : "Não ativadas"}</strong></div></div><div class="profile-links">${account.isAdmin ? '<a href="../admin/index.php">Painel de administração</a>' : ''}<a href="wishlist.php"><i class="fa-regular fa-heart"></i> Meus favoritos</a><a href="cart.php"><i class="fa-solid fa-bag-shopping"></i> Meu carrinho</a></div><button id="edit-profile" class="profile-edit" type="button">Editar meus dados</button><button id="logout-button" type="button">Sair da conta</button></div>`;
+        content.innerHTML = `<div class="account-card profile-card">${photoPicker(account)}<span>MINHA CONTA</span><h2>Olá, ${escapeHtml(account.name.split(" ")[0])}!</h2><p>${escapeHtml(account.email)}</p><div class="profile-data"><div><small>WhatsApp</small><strong>${escapeHtml(account.phone)}</strong></div><div><small>Endereço</small><strong>${escapeHtml(account.address)}, ${escapeHtml(account.number)}${account.complement ? ` - ${escapeHtml(account.complement)}` : ""}<br>${escapeHtml(account.neighborhood)} · ${escapeHtml(account.city)}<br>CEP: ${escapeHtml(account.zip)}</strong></div><div><small>Novidades por e-mail</small><strong>${account.newsletter ? "Ativadas" : "Não ativadas"}</strong></div></div><div class="profile-links"><a href="wishlist.php"><i class="fa-regular fa-heart"></i> Meus favoritos</a><a href="cart.php"><i class="fa-solid fa-bag-shopping"></i> Meu carrinho</a></div><button id="edit-profile" class="profile-edit" type="button">Editar meus dados</button><button id="logout-button" type="button">Sair da conta</button></div>`;
         setupPhotoPicker(account, true);
         const newsletterMessage = sessionStorage.getItem("solid-newsletter-message");
         if (newsletterMessage) {

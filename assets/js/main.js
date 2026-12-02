@@ -75,8 +75,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const isLoggedIn = localStorage.getItem("solid-session") === "active" && account;
 
         if (isLoggedIn && accountLink) {
-            accountLink.href = account.isAdmin ? adminUrl : pageUrl("profile");
-            accountLink.setAttribute("aria-label", account.isAdmin ? "Administração" : "Minha conta");
+            accountLink.href = pageUrl("profile");
+            accountLink.setAttribute("aria-label", "Minha conta");
             if (account.isAdmin && menu && !menu.querySelector('[data-admin-link]')) {
                 const adminLink = document.createElement('a');
                 adminLink.href = adminUrl;

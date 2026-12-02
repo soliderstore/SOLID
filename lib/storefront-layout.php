@@ -64,7 +64,7 @@ function renderStorefrontCatalogScripts(string $root = '../'): void
 function renderStorefrontScripts(string $root = '../'): void
 {
     ?>
-    <script src="<?= $root ?>assets/js/main.js?v=storefront-36"></script>
+    <script src="<?= $root ?>assets/js/main.js?v=storefront-37"></script>
     <script src="<?= $root ?>assets/js/footer.js"></script>
     <script src="<?= $root ?>api/site-content.php"></script>
     <?php
