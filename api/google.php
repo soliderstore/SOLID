@@ -5,7 +5,7 @@ session_start(['cookie_httponly' => true, 'cookie_samesite' => 'Lax',
     'cookie_secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off']);
 header('Cache-Control: no-store');
 header('Referrer-Policy: no-referrer');
-require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/../config/conexao.php';
 
 function googleFailure(string $reason): never
 {

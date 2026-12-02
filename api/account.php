@@ -8,7 +8,7 @@ session_start([
     'cookie_samesite' => 'Lax',
 ]);
 
-require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/../config/conexao.php';
 require_once __DIR__ . '/../lib/http-response.php';
 require_once __DIR__ . '/../lib/newsletter.php';
 require_once __DIR__ . '/../lib/registration-validation.php';

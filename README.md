@@ -46,7 +46,7 @@ SOLID/
 │   └── account.php
 │
 ├── config/
-│   └── conexao.php
+│   └── conexao.example.php
 │
 ├── database/
 │   └── sql/

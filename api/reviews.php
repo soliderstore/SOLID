@@ -3,7 +3,7 @@ declare(strict_types=1);
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 session_start(['cookie_httponly' => true, 'cookie_samesite' => 'Lax']);
-require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/../config/conexao.php';
 require_once __DIR__ . '/../lib/http-response.php';
 require_once __DIR__ . '/../lib/review-permissions.php';
 

@@ -2,7 +2,7 @@
 // Run only from a terminal: credentials are read from stdin, never from a web request.
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
-require_once __DIR__ . '/../api/config.php';
+require_once __DIR__ . '/../config/conexao.php';
 $input = json_decode(stream_get_contents(STDIN), true, 8, JSON_THROW_ON_ERROR);
 $email = strtolower(trim((string)($input['email'] ?? '')));
 $password = (string)($input['password'] ?? '');

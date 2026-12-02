@@ -4,10 +4,10 @@
 
 1. No painel **MySQL Databases**, identifique o banco existente da loja. Crie um banco se esta for a primeira instalação.
 2. Envie o projeto para `htdocs`, incluindo o `.htaccess` e as pastas `admin/`, `api/` e `pages/`.
-3. Na hospedagem, crie `htdocs/config/database.local.php` a partir de `config/database.example.php`. Preencha `host`, `name` e `user` exatamente como aparecem no painel. Em `password`, use a senha da conta de hospedagem. O arquivo deve retornar o array diretamente, sem depender do caminho de instalação. O Git ignora esse arquivo, então envie-o por FTP ou crie-o pelo gerenciador de arquivos.
-4. Abra `https://seu-dominio/pages/login.php`. Se a página informar que o banco está indisponível, confira se o arquivo está em `htdocs/config/`, se os quatro valores correspondem ao painel e se o banco selecionado contém a tabela `users`.
+3. Envie `config/conexao.php` para `htdocs/config/conexao.php`. Para uma instalação nova, copie `config/conexao.example.php` para `config/conexao.php` e preencha o bloco da hospedagem com o servidor, a porta, o banco, o usuário e a senha conforme o painel. Envie o arquivo privado pelo gerenciador de arquivos ou por FTPS.
+4. Abra `https://seu-dominio/api/catalog.php` e confira se a resposta contém `const PRODUCTS =` seguido da lista de produtos. Para conferir a tabela `users`, entre com uma conta da loja em `/pages/login.php`.
 
-O XAMPP continua usando a configuração local ou as variáveis `DB_HOST`, `DB_NAME`, `DB_USER` e `DB_PASSWORD`. No plano gratuito do InfinityFree, use o phpMyAdmin do painel para acessar o banco e aplicar migrações. [Acesso ao MySQL no InfinityFree](https://forum.infinityfree.com/t/connecting-to-mysql-from-an-external-application/49339)
+O mesmo `config/conexao.php` usa os dados do XAMPP em `localhost`. As variáveis `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` e `DB_PASSWORD` têm prioridade sobre os valores do arquivo. No plano gratuito do InfinityFree, use o phpMyAdmin do painel para acessar o banco e aplicar migrações. [Acesso ao MySQL no InfinityFree](https://forum.infinityfree.com/t/connecting-to-mysql-from-an-external-application/49339)
 
 ## Preservar as contas e instalar o painel
 

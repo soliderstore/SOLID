@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 session_start(['cookie_httponly' => true, 'cookie_samesite' => 'Lax']);
-require_once __DIR__ . '/../api/config.php';
+require_once __DIR__ . '/../config/conexao.php';
 require_once __DIR__ . '/../lib/orders.php';
 require_once __DIR__ . '/../lib/review-permissions.php';
 require_once __DIR__ . '/../lib/catalog.php';

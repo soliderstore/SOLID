@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 if(PHP_SAPI!=='cli'){http_response_code(404);exit;}
-require __DIR__.'/../api/config.php';require __DIR__.'/../lib/orders.php';
+require_once __DIR__ . '/../config/conexao.php';require __DIR__.'/../lib/orders.php';
 function check(bool $value,string $message): void {if(!$value)throw new RuntimeException($message);}
 $db=database();$userId=0;$productId=0;$orderIds=[];
 try {

@@ -2,7 +2,7 @@
 declare(strict_types=1);
 session_start(['cookie_httponly'=>true,'cookie_samesite'=>'Lax']);
 header('Content-Type: application/json; charset=utf-8');header('Cache-Control: no-store');
-require_once __DIR__.'/config.php';require_once __DIR__.'/../lib/orders.php';
+require_once __DIR__ . '/../config/conexao.php';require_once __DIR__.'/../lib/orders.php';
 require_once __DIR__ . '/../lib/http-response.php';
 if(empty($_SESSION['user_id']))sendJsonResponse(['ok'=>false,'message'=>'Faça login para finalizar o pedido.'],401);
 $_SESSION['order_csrf']??=bin2hex(random_bytes(32));

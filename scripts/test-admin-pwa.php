@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 if(PHP_SAPI!=='cli'){http_response_code(404);exit;}
-require __DIR__.'/../api/config.php';require __DIR__.'/../lib/admin-orders.php';
+require_once __DIR__ . '/../config/conexao.php';require __DIR__.'/../lib/admin-orders.php';
 require_once __DIR__.'/../lib/product-uploads.php';
 
 const TEST_SITE_ROOT = '/SOLID/';

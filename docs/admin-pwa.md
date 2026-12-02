@@ -12,7 +12,7 @@ Não há importação de conversas do WhatsApp. O administrador cadastra essas v
 
 1. Inicie Apache e MySQL no XAMPP. O PHP precisa de `pdo_mysql`, `mbstring` e, para os testes HTTP, `curl`.
 2. Use o banco existente da loja. Para uma instalação nova, siga `docs/xampp-mysql.md` e importe o esquema de usuários antes da configuração administrativa.
-3. Para outro banco, copie `config/database.example.php` para **`config/database.local.php`**, ignorado pelo Git. Preencha host, nome, usuário e senha. Alternativamente use `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` no ambiente do servidor. Sem configuração, o padrão local é `127.0.0.1`, banco `solid`, usuário `root`, senha vazia.
+3. Se `config/conexao.php` já existir, use esse arquivo. Em uma instalação nova, copie `config/conexao.example.php` para `config/conexao.php`. O padrão do XAMPP é `127.0.0.1:3306`, banco `solid`, usuário `root` e senha vazia. Para configurar outro banco, ajuste o arquivo privado ou defina `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` e `DB_PASSWORD` no ambiente do servidor.
 4. Se o banco ainda não tem o catálogo e as tabelas de administração, siga **Primeiro administrador** abaixo. Esse procedimento cria as tabelas e carrega o catálogo inicial se ele estiver vazio. Se a versão anterior do painel já usa a tabela `orders`, aplique a migração do PWA antes de abrir o painel ou aceitar novos checkouts:
 
 ```powershell
