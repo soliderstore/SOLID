@@ -1,9 +1,10 @@
 document.addEventListener("DOMContentLoaded", () => {
     const { formatCpf, formatPhone, formatZip } = solidFormFormat;
+    const { root, pages } = solidStorefront;
     const accountKey = "solid-account";
     const sessionKey = "solid-session";
-    const apiUrl = "../api/account.php";
-    const adminUrl = "../admin/index.php";
+    const apiUrl = `${root}api/account.php`;
+    const adminUrl = `${root}admin/index.php`;
     const escapeHtml = (value = "") => String(value).replace(/[&<>"]/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char]);
 
     async function api(action, payload = {}) {
@@ -52,10 +53,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const googleParams = new URLSearchParams(window.location.search);
     const next = googleParams.get("next");
-    const destination = next === "checkout" ? "checkout.php" : "profile.php";
+    const continueToCheckout = next === "checkout";
+    const destination = continueToCheckout ? pages.checkout : pages.profile;
     const accountDestination = user => next === "admin" && user.isAdmin ? adminUrl : destination;
     document.querySelectorAll('[data-google-login]').forEach(link => {
-        if (destination === 'checkout.php') link.href += '?next=checkout';
+        if (continueToCheckout) link.href += '?next=checkout';
     });
     const googleErrors = {
         configuration: 'O login com Google ainda não foi configurado. Por enquanto, entre com e-mail e senha.',
@@ -77,7 +79,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (message) message.textContent = error.message;
         });
     }
-    if (destination === "checkout.php") {
+    if (continueToCheckout) {
         document.querySelectorAll('.account-alternative a').forEach(link => {
             link.href = link.getAttribute("href") + "?next=checkout";
         });
@@ -271,7 +273,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 status.textContent = 'Conferindo…';
                 status.dataset.valid = '';
                 try {
-                    const response = await fetch('../api/validate-registration.php', {
+                    const response = await fetch(`${root}api/validate-registration.php`, {
                         method: 'POST', headers: { 'Content-Type': 'application/json' },
                         credentials: 'same-origin', signal: controller.signal,
                         body: JSON.stringify({ field, value: input.value.trim() })
@@ -373,7 +375,7 @@ document.addEventListener("DOMContentLoaded", () => {
         } catch {
             clearSession();
         }
-        if (!account) { content.innerHTML = `<div class="account-card account-empty"><i class="fa-regular fa-user"></i><h2>Entre na sua conta</h2><p>Faça login ou crie uma conta para acessar este espaço.</p><a href="login.php" class="btn-primary">Entrar</a><a href="register.php" class="btn-secondary">Criar conta</a></div>`; return; }
+        if (!account) { content.innerHTML = `<div class="account-card account-empty"><i class="fa-regular fa-user"></i><h2>Entre na sua conta</h2><p>Faça login ou crie uma conta para acessar este espaço.</p><a href="${pages.login}" class="btn-primary">Entrar</a><a href="${pages.register}" class="btn-secondary">Criar conta</a></div>`; return; }
         const adminLink = account.isAdmin
             ? `<a class="btn-primary profile-admin-link" href="${adminUrl}">Abrir painel Admin</a>`
             : "";
@@ -390,8 +392,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     <div><small>Novidades por e-mail</small><strong>${account.newsletter ? "Ativadas" : "Não ativadas"}</strong></div>
                 </div>
                 <div class="profile-links">
-                    <a href="wishlist.php"><i class="fa-regular fa-heart"></i> Meus favoritos</a>
-                    <a href="cart.php"><i class="fa-solid fa-bag-shopping"></i> Meu carrinho</a>
+                    <a href="${pages.wishlist}"><i class="fa-regular fa-heart"></i> Meus favoritos</a>
+                    <a href="${pages.cart}"><i class="fa-solid fa-bag-shopping"></i> Meu carrinho</a>
                 </div>
                 <button id="edit-profile" class="profile-edit" type="button">Editar meus dados</button>
                 <button id="logout-button" type="button">Sair da conta</button>
@@ -408,7 +410,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         document.querySelector("#edit-profile").addEventListener("click", () => renderEdit(account));
         document.querySelector("#logout-button").addEventListener("click", async () => {
-            try { await api("logout"); } finally { clearSession(); window.location.href = "login.php"; }
+            try { await api("logout"); } finally { clearSession(); window.location.href = pages.login; }
         });
     }
 

@@ -5,7 +5,9 @@ header('Cache-Control: no-store, private');header('X-Frame-Options: DENY');heade
 header("Content-Security-Policy: default-src 'self'; style-src 'self'; img-src 'self' https: data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
 require_once __DIR__ . '/../config/conexao.php';
 require_once __DIR__ . '/../lib/admin-access.php';
+require_once __DIR__ . '/../lib/storefront-routes.php';
 
+$loginUrl = storefrontPageUrl('login') . '?next=admin';
 $userId = (int)($_SESSION['user_id'] ?? 0);
 try {
     $admin = $userId === 0 ? null : findAdministrator(database(), $userId);
@@ -16,7 +18,7 @@ try {
     exit('O painel administrativo está indisponível. Tente novamente mais tarde.');
 }
 if (!$admin) {
-    header('Location: ../pages/login.php?next=admin');
+    header('Location: ' . $loginUrl);
     exit;
 }
 if ($admin['must_change_password']) {
@@ -25,8 +27,8 @@ if ($admin['must_change_password']) {
 }
 session_write_close();
 ?>
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0A0A0A"><title>SØLID Admin</title><link rel="manifest" href="manifest.json" crossorigin="use-credentials"><link rel="apple-touch-icon" href="icon-192.png?v=pwa-logo-1"><link rel="stylesheet" href="admin.css?v=install-1"><script src="admin.js?v=install-1" defer></script></head>
-<body><aside><a class="brand" href="index.php">SØLID<span>ADMIN / GESTÃO DE PEDIDOS</span></a><nav aria-label="Navegação principal"><button data-view="dashboard">◈ Dashboard</button><button data-view="orders">▤ Pedidos</button><button data-view="new">＋ Novo Pedido</button><button data-view="settings">⚙ Configurações</button></nav><a href="../pages/admin.php?tab=products">Gerenciar loja ↗</a><a href="../pages/profile.php?view=personal">Minha conta ↗</a><a href="../index.php">Visitar SØLID ↗</a><small>Uma marca. Todos os pedidos.</small></aside>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0A0A0A"><title>SØLID Admin</title><link rel="manifest" href="manifest.json" crossorigin="use-credentials"><link rel="apple-touch-icon" href="icon-192.png?v=pwa-logo-1"><link rel="stylesheet" href="admin.css?v=install-1"><script src="admin.js?v=public-routes-1" data-login-url="<?= htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') ?>" defer></script></head>
+<body><aside><a class="brand" href="index.php">SØLID<span>ADMIN / GESTÃO DE PEDIDOS</span></a><nav aria-label="Navegação principal"><button data-view="dashboard">◈ Dashboard</button><button data-view="orders">▤ Pedidos</button><button data-view="new">＋ Novo Pedido</button><button data-view="settings">⚙ Configurações</button></nav><a href="../pages/admin.php?tab=products">Gerenciar loja ↗</a><a href="<?= htmlspecialchars(storefrontPageUrl('profile'), ENT_QUOTES, 'UTF-8') ?>">Minha conta ↗</a><a href="<?= htmlspecialchars(storefrontPageUrl('index'), ENT_QUOTES, 'UTF-8') ?>">Visitar SØLID ↗</a><small>Uma marca. Todos os pedidos.</small></aside>
 <main><header><div><span class="eyebrow">SØLID / OPERAÇÃO</span><h1 id="title">Visão geral</h1></div><div class="header-actions"><button type="button" data-install-app>Instalar app</button><button data-view="new" class="primary">+ Novo Pedido</button></div></header><p id="connection" role="status">Carregando pedidos…</p><div id="alerts" role="status" aria-live="polite"></div>
 <section id="dashboard"><div class="section-heading"><h2>Seu negócio em movimento.</h2><span>Site + WhatsApp</span></div><div id="metrics" class="metrics"></div></section>
 <section id="order-section"><div class="section-heading"><h2>Central de pedidos</h2><button id="export">Exportar CSV</button></div><form id="filters" class="filters"><label>Pesquisar<input name="q" placeholder="Nome, pedido ou telefone" maxlength="150"></label><label>Status<select name="status" id="status-filter"><option value="">Todos</option></select></label><label>Origem<select name="origin"><option value="">Todos os canais</option><option value="site">Site</option><option value="whatsapp">WhatsApp</option></select></label><label>Desde<input type="date" name="from"></label><label>Até<input type="date" name="to"></label></form><p class="muted">Indicadores seguem os filtros. Lista limitada aos 500 pedidos mais recentes do filtro.</p><div id="orders" class="orders"></div></section>

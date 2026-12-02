@@ -5,11 +5,12 @@ require_once __DIR__ . '/../config/conexao.php';
 require_once __DIR__ . '/../lib/orders.php';
 require_once __DIR__ . '/../lib/review-permissions.php';
 require_once __DIR__ . '/../lib/catalog.php';
+require_once __DIR__ . '/../lib/storefront-routes.php';
 header('Cache-Control: no-store');
 header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; frame-ancestors 'none'; form-action 'self'");
 function h($value): string { return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8'); }
 $userId = (int)($_SESSION['user_id'] ?? 0);
-if ($userId === 0) { header('Location: login.php?next=admin'); exit; }
+if ($userId === 0) { header('Location: ' . storefrontPageUrl('login') . '?next=admin'); exit; }
 try {
     $db = database();
     $query = $db->prepare('SELECT id, email, password_hash, is_admin, must_change_password FROM users WHERE id = ? AND is_admin = 1');
@@ -21,7 +22,7 @@ try {
     header('Content-Type: text/plain; charset=utf-8');
     exit('O painel administrativo está indisponível. Tente novamente mais tarde.');
 }
-if (!$admin) { header('Location: login.php?next=admin'); exit; }
+if (!$admin) { header('Location: ' . storefrontPageUrl('login') . '?next=admin'); exit; }
 $_SESSION['admin_csrf'] ??= bin2hex(random_bytes(32));
 $tab = (string)($_GET['tab'] ?? 'overview');
 if (!in_array($tab, ['overview','orders','products','content','notifications','customers','reviews','security'], true)) $tab = 'overview';
@@ -56,7 +57,13 @@ function setting(PDO $db, string $key, $value): void {
     $query->execute([$key, json_encode($value, JSON_UNESCAPED_UNICODE)]);
 }
 function safeUrl(string $value): bool {
-    return !preg_match('/[\x00-\x20<>"\'`\\\\]/', $value) && (preg_match('~^https://[^/]+(?:/|$)~i', $value) || preg_match('~^(?:\.\./)?(?:assets/|pages/)[a-zA-Z0-9_./?=&%#-]+$~', $value));
+    if (preg_match('/[\x00-\x20<>"\'`\\\\]/', $value)) return false;
+    if (preg_match('~^https://[^/]+(?:/|$)~i', $value) || preg_match('~^(?:\.\./)?(?:assets/|pages/)[a-zA-Z0-9_./?=&%#-]+$~', $value)) return true;
+    if (str_starts_with($value, '//') || !preg_match('~^(/[a-zA-Z0-9_/-]*|[a-zA-Z0-9_-][a-zA-Z0-9_/-]*)(?:[?#][a-zA-Z0-9_./?=&%#-]*)?$~D', $value, $parts)) return false;
+
+    $root = storefrontUrl();
+    $path = str_starts_with($parts[1], $root) ? substr($parts[1], strlen($root)) : ltrim($parts[1], '/');
+    return in_array($path, STOREFRONT_PAGES, true) || preg_match('~^[a-z0-9-]+/p/[A-Fa-f0-9]{16}$~D', $path) === 1;
 }
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $error === '') {
     try {
@@ -154,7 +161,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $error === '') {
             if (!is_array($content) || !array_is_list($content) || count($content) > 200) throw new RuntimeException('Informe uma lista com até 200 alterações.');
             foreach ($content as $item) {
                 if (!is_array($item) || !isset($item['page'],$item['selector'],$item['type'],$item['value']) || !is_string($item['page']) || !is_string($item['selector']) || !is_string($item['value']) || !in_array($item['type'], ['text','image','link'], true) || !preg_match('/^(?:\*|[a-z-]+\.php)$/', $item['page']) || strlen($item['selector']) > 200 || strlen($item['value']) > 10000) throw new RuntimeException('Confira página, seletor, tipo e valor de cada alteração.');
-                if ($item['type'] !== 'text' && !safeUrl($item['value'])) throw new RuntimeException('Use links HTTPS ou caminhos em assets/ e pages/.');
+                if ($item['type'] !== 'text' && !safeUrl($item['value'])) throw new RuntimeException('Use links HTTPS ou endereços válidos da loja.');
             }
             setting($db, 'content', $content);
             $event = 'Conteúdo do site atualizado';
@@ -178,8 +185,8 @@ $events = $db->query('SELECT message, created_at FROM admin_events ORDER BY id D
 function token(): void { echo '<input type="hidden" name="csrf" value="'.h($_SESSION['admin_csrf']).'">'; }
 ?>
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Administração | SØLID</title><link rel="stylesheet" href="../assets/css/admin.css?v=reviews-33"></head><body data-tab="<?=h($tab)?>">
-<header><a href="../index.php">SØLID <small>ADMINISTRAÇÃO</small></a><nav><?php foreach(['overview'=>'Visão geral','orders'=>'Vendas e pedidos','products'=>'Produtos','content'=>'Conteúdo','notifications'=>'Notificações','customers'=>'Clientes','reviews'=>'Avaliações','security'=>'Segurança'] as $value=>$label):?><a href="?tab=<?=$value?>" <?=$tab===$value?'aria-current="page"':''?>><?=$label?></a><?php endforeach?><a href="profile.php?view=personal">Minha conta</a></nav></header>
-<main><div class="intro"><span>CONTROLE DA LOJA</span><h1>Administração da SØLID.</h1><p>Conectado como <?=h($admin['email'])?> · <a href="../index.php">Ver loja ↗</a></p></div>
+<header><a href="<?=h(storefrontPageUrl('index'))?>">SØLID <small>ADMINISTRAÇÃO</small></a><nav><?php foreach(['overview'=>'Visão geral','orders'=>'Vendas e pedidos','products'=>'Produtos','content'=>'Conteúdo','notifications'=>'Notificações','customers'=>'Clientes','reviews'=>'Avaliações','security'=>'Segurança'] as $value=>$label):?><a href="?tab=<?=$value?>" <?=$tab===$value?'aria-current="page"':''?>><?=$label?></a><?php endforeach?><a href="<?=h(storefrontPageUrl('profile'))?>">Minha conta</a></nav></header>
+<main><div class="intro"><span>CONTROLE DA LOJA</span><h1>Administração da SØLID.</h1><p>Conectado como <?=h($admin['email'])?> · <a href="<?=h(storefrontPageUrl('index'))?>">Ver loja ↗</a></p></div>
 <?php if ($notice): ?><p class="success" role="status"><?=h($notice)?></p><?php endif ?>
 <?php if ($error): ?><p class="error" role="alert"><?=h($error)?></p><?php endif ?>
 <?php if (!$admin['must_change_password']) require __DIR__.'/../lib/admin-sales.php'; ?>

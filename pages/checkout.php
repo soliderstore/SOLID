@@ -53,7 +53,7 @@
 
     <footer class="footer"><div class="copyright">© 2026 SØLID. Todos os direitos reservados.</div></footer>
     <?php renderStorefrontCatalogScripts(); ?>
-<script src="../assets/js/purchase-auth.js?v=delivery-address-12"></script>
-<script src="../assets/js/form-format.js?v=storefront-shared-1"></script><script src="../assets/js/checkout.js?v=storefront-shared-1"></script>
-    <script src="../assets/js/address-lookup.js?v=delivery-address-12"></script><?php renderStorefrontScripts(); ?></body>
+<script src="<?= storefrontUrl('assets/js/purchase-auth.js?v=public-routes-1') ?>"></script>
+<script src="<?= storefrontUrl('assets/js/form-format.js?v=storefront-shared-1') ?>"></script><script src="<?= storefrontUrl('assets/js/checkout.js?v=public-routes-1') ?>"></script>
+    <script src="<?= storefrontUrl('assets/js/address-lookup.js?v=delivery-address-12') ?>"></script><?php renderStorefrontScripts(); ?></body>
 </html>

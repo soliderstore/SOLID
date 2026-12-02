@@ -1,5 +1,4 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const root = ['localhost', '127.0.0.1'].includes(location.hostname) ? '/SOLID/' : '/';
     document.querySelectorAll('.newsletter form, .collections-newsletter form').forEach(form => {
         const consent = document.createElement('label');
         consent.className = 'newsletter-consent';
@@ -16,7 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
             button.disabled = true;
             message.textContent = 'Enviando inscrição...';
             try {
-                const response = await fetch(root + 'api/newsletter.php', {
+                const response = await fetch(`${solidStorefront.root}api/newsletter.php`, {
                     method: 'POST', credentials: 'same-origin',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ email: form.querySelector('input[type="email"]').value.trim(), consent: consent.querySelector('input').checked })

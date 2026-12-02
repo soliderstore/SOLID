@@ -45,12 +45,9 @@ if (container && visibleProducts.length > 0) {
 
                     </p>
 
-                    <button
-                        onclick="window.location.href='${projectRoot}pages/product.php?id=${product.id}'">
-
+                    <a class="card-product-link" href="${product.url ?? `${projectRoot}pages/product.php?id=${Number(product.id)}`}">
                         Ver Produto
-
-                    </button>
+                    </a>
 
                 </div>
 

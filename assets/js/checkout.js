@@ -53,7 +53,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <div class="checkout-empty">
                 <h2>Seu carrinho está vazio</h2>
                 <p>Adicione produtos antes de finalizar a compra.</p>
-                <a href="shop.php" class="btn-primary">Ir para a loja</a>
+                <a href="${solidStorefront.pages.shop}" class="btn-primary">Ir para a loja</a>
             </div>`;
         return;
     }
@@ -196,7 +196,8 @@ document.addEventListener("DOMContentLoaded", () => {
         submitButton.disabled = true;
         submitButton.textContent = 'Registrando pedido...';
         try {
-            const tokenResponse = await fetch('../api/orders.php', { credentials: 'same-origin' });
+            const ordersUrl = `${solidStorefront.root}api/orders.php`;
+            const tokenResponse = await fetch(ordersUrl, { credentials: 'same-origin' });
             const tokenData = await tokenResponse.json();
             if (!tokenResponse.ok || !tokenData.ok) throw new Error(tokenData.message || 'Faça login para continuar.');
             const signature = JSON.stringify({ customer, cart, couponApplied });
@@ -204,7 +205,7 @@ document.addEventListener("DOMContentLoaded", () => {
             sessionStorage.setItem('solid-order-signature', signature);
             const requestKey = sessionStorage.getItem('solid-order-request') || crypto.randomUUID();
             sessionStorage.setItem('solid-order-request', requestKey);
-            const response = await fetch('../api/orders.php', {
+            const response = await fetch(ordersUrl, {
                 method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ token: tokenData.token, requestKey, customer, items: cart.map(({ id, quantity, size, color }) => ({ id, quantity, size, color })), coupon: couponApplied ? 'SOLID10' : '' })
             });

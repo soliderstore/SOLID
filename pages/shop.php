@@ -1,4 +1,6 @@
-<?php require_once __DIR__ . '/../lib/storefront-layout.php'; ?>
+<?php
+require_once __DIR__ . '/../lib/storefront-layout.php';
+?>
 <!DOCTYPE html>
 <html lang="pt-BR">
 
@@ -134,8 +136,8 @@
 </footer>
 
 <?php renderStorefrontCatalogScripts(); ?>
-<script src="../assets/js/shop.js?v=storefront-shared-1"></script>
-<script src="../assets/js/newsletter.js"></script>
+<script src="<?= storefrontUrl('assets/js/shop.js?v=public-routes-1') ?>"></script>
+<script src="<?= storefrontUrl('assets/js/newsletter.js?v=public-routes-1') ?>"></script>
 <?php renderStorefrontScripts(); ?></body>
 
 </html>

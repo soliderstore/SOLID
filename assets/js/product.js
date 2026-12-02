@@ -1,11 +1,8 @@
-const params = new URLSearchParams(window.location.search);
-
-const id = Number(params.get("id"));
+const container = document.querySelector("#product-container");
+const id = Number(container?.dataset.productId ?? new URLSearchParams(window.location.search).get("id"));
 
 const productCatalogAvailable = typeof PRODUCTS !== "undefined" && Array.isArray(PRODUCTS);
 const product = productCatalogAvailable ? PRODUCTS.find(item => item.id === id) : null;
-
-const container = document.querySelector("#product-container");
 
 if (!container) {
 

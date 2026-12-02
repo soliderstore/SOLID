@@ -3,7 +3,7 @@
 <html lang="pt-BR">
 
 <head>
-<?php renderStorefrontHead('SØLID | Premium Streetwear', ''); ?>
+<?php renderStorefrontHead('SØLID | Premium Streetwear'); ?>
 </head>
 
 <body>
@@ -43,13 +43,13 @@
 
                 <div class="hero-buttons">
 
-                    <a href="pages/shop.php" class="btn-primary" data-site-edit="index-14">
+                    <a href="<?= storefrontPageUrl('shop') ?>" class="btn-primary" data-site-edit="index-14">
 
                     Comprar Agora
 
                 </a>
 
-                    <a href="pages/about.php" class="btn-secondary" data-site-edit="index-15">
+                    <a href="<?= storefrontPageUrl('about') ?>" class="btn-secondary" data-site-edit="index-15">
 
                     Nossa História
 
@@ -61,7 +61,7 @@
 
             <div class="hero-right">
 
-                <img src="assets/images/products/M1.jpeg" alt="Moletom" data-site-edit="index-16">
+                <img src="<?= storefrontUrl('assets/images/products/M1.jpeg') ?>" alt="Moletom" data-site-edit="index-16">
 
             </div>
 
@@ -107,7 +107,7 @@
 
             </p>
 
-            <a href="pages/about.php" class="btn-primary" data-site-edit="index-22">
+            <a href="<?= storefrontPageUrl('about') ?>" class="btn-primary" data-site-edit="index-22">
 
                 Conheça nossa história
 
@@ -177,8 +177,8 @@
             </div>              
             <div>
                 
-                <h4 data-site-edit="index-28">Institucional</h4>                <a href="pages/about.php" data-site-edit="index-29">Sobre</a>
-                <a href="pages/contact.php" data-site-edit="index-30">Contato</a>            </div>
+                <h4 data-site-edit="index-28">Institucional</h4>                <a href="<?= storefrontPageUrl('about') ?>" data-site-edit="index-29">Sobre</a>
+                <a href="<?= storefrontPageUrl('contact') ?>" data-site-edit="index-30">Contato</a>            </div>
                 
 
 
@@ -186,8 +186,8 @@
             <div>
                 
                 <h4 data-site-edit="index-31">Loja</h4>
-                <a href="pages/shop.php" data-site-edit="index-32">Produtos</a>
-                <a href="pages/cart.php">Carrinho</a>
+                <a href="<?= storefrontPageUrl('shop') ?>" data-site-edit="index-32">Produtos</a>
+                <a href="<?= storefrontPageUrl('cart') ?>">Carrinho</a>
             </div>
 
 
@@ -196,9 +196,9 @@
 
                 <h4 data-site-edit="index-34">Conta</h4>
 
-                <a href="pages/login.php">Entrar</a>
+                <a href="<?= storefrontPageUrl('login') ?>">Entrar</a>
 
-                <a href="pages/register.php" data-site-edit="index-36">Cadastrar</a>
+                <a href="<?= storefrontPageUrl('register') ?>" data-site-edit="index-36">Cadastrar</a>
 
             </div>
 
@@ -214,9 +214,9 @@
 
 
 
-    <?php renderStorefrontCatalogScripts(''); ?>
-    <script src="assets/js/shop.js?v=storefront-shared-1"></script>
-    <script src="assets/js/newsletter.js"></script>
-<?php renderStorefrontScripts(''); ?></body>
+    <?php renderStorefrontCatalogScripts(); ?>
+    <script src="<?= storefrontUrl('assets/js/shop.js?v=public-routes-1') ?>"></script>
+    <script src="<?= storefrontUrl('assets/js/newsletter.js?v=public-routes-1') ?>"></script>
+<?php renderStorefrontScripts(); ?></body>
 
 </html>

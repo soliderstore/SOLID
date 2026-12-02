@@ -4,7 +4,7 @@
 @import url("components/header.css?v=storefront-34");
 @import url("components/footer.css");
 @import url("components/button.css");
-@import url("components/card.css");
+@import url("components/card.css?v=public-routes-1");
 @import url("components/cart.css");
 @import url("components/newsletter.css");
 

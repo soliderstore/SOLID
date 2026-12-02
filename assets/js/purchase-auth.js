@@ -1,4 +1,5 @@
 (() => {
+    const { root, pages } = solidStorefront;
     let dialog;
     function showLogin() {
         if (!dialog) {
@@ -10,8 +11,8 @@
                 <span class="purchase-auth-brand">SØLID</span>
                 <h2 id="purchase-auth-title">Entre para finalizar sua compra</h2>
                 <p id="purchase-auth-description">Faça login ou crie uma conta para continuar. Seus produtos continuam no carrinho.</p>
-                <a href="login.php?next=checkout" class="btn-primary">Fazer login</a>
-                <a href="register.php?next=checkout" class="btn-secondary">Criar conta</a>`;
+                <a href="${pages.login}?next=checkout" class="btn-primary">Fazer login</a>
+                <a href="${pages.register}?next=checkout" class="btn-secondary">Criar conta</a>`;
             document.body.append(dialog);
             dialog.querySelector("button").addEventListener("click", () => dialog.close());
             dialog.addEventListener("click", event => { if (event.target === dialog) {
@@ -24,7 +25,7 @@
     async function requireLogin() {
         let response, data;
         try {
-            response = await fetch("../api/account.php", {
+            response = await fetch(`${root}api/account.php`, {
                 method: "POST", credentials: "same-origin",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ action: "session" })
@@ -39,10 +40,10 @@
     }
     window.solidPurchaseAuth = { requireLogin };
     document.addEventListener("DOMContentLoaded", async () => {
-        document.querySelectorAll('a[href="checkout.php"]').forEach(link => {
+        document.querySelectorAll('[data-checkout-link], a[href="checkout.php"]').forEach(link => {
             link.addEventListener("click", async event => {
                 event.preventDefault();
-                try { if (await requireLogin()) window.location.href = link.href; }
+                try { if (await requireLogin()) window.location.href = pages.checkout; }
                 catch (error) {
                     const message = document.querySelector("#coupon-message");
                     if (message) message.textContent = error.message;

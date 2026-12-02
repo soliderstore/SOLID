@@ -6,8 +6,8 @@
 </head>
 <body class="cart-screen">
 <main><section class="cart-page"><div class="container">
-<div class="cart-page-heading"><div><span data-site-edit="cart-1">SEU CARRINHO</span><h1>Pronto para ser seu.</h1></div><a href="shop.php">Continuar comprando <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
-<a href="profile.php" class="cart-delivery"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span id="cart-delivery-label">Escolha o endereço de entrega ao continuar</span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
+<div class="cart-page-heading"><div><span data-site-edit="cart-1">SEU CARRINHO</span><h1>Pronto para ser seu.</h1></div><a href="<?= storefrontPageUrl('shop') ?>">Continuar comprando <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
+<a href="<?= storefrontPageUrl('profile') ?>" class="cart-delivery"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span id="cart-delivery-label">Escolha o endereço de entrega ao continuar</span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
 <div class="cart-content">
 <div class="cart-products" aria-label="Produtos do carrinho"></div>
 <aside class="cart-summary"><div class="summary-card">
@@ -21,5 +21,5 @@
 <div class="summary-total"><span data-site-edit="cart-16">Total dos produtos</span><strong id="total">R$ 0,00</strong></div>
 <p class="cart-shipping-note">Entrega e pagamento são combinados com a SØLID pelo WhatsApp.</p>
 </div></aside></div></div></section></main>
-<div class="cart-checkout-bar" aria-label="Finalizar pedido"><div><small>Total dos produtos</small><strong id="cart-bar-total">R$ 0,00</strong><span id="cart-bar-savings"></span></div><a href="checkout.php" class="btn-primary" id="cart-continue">Continuar (0)</a></div>
-<?php renderStorefrontCatalogScripts(); ?><script src="../assets/js/purchase-auth.js"></script><script src="../assets/js/cart.js?v=storefront-shared-1"></script><?php renderStorefrontScripts(); ?></body></html>
+<div class="cart-checkout-bar" aria-label="Finalizar pedido"><div><small>Total dos produtos</small><strong id="cart-bar-total">R$ 0,00</strong><span id="cart-bar-savings"></span></div><a href="<?= storefrontPageUrl('checkout') ?>" class="btn-primary" id="cart-continue" data-checkout-link>Continuar (0)</a></div>
+<?php renderStorefrontCatalogScripts(); ?><script src="<?= storefrontUrl('assets/js/purchase-auth.js?v=public-routes-1') ?>"></script><script src="<?= storefrontUrl('assets/js/cart.js?v=public-routes-1') ?>"></script><?php renderStorefrontScripts(); ?></body></html>

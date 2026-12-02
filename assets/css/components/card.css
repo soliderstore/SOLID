@@ -114,7 +114,8 @@
 
 }
 
-.card button{
+.card button,
+.card .card-product-link{
 
     width:100%;
 
@@ -134,7 +135,15 @@
 
 }
 
-.card button:hover{
+.card .card-product-link{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-decoration:none;
+}
+
+.card button:hover,
+.card .card-product-link:hover{
 
     background:#d9d9d9;
 

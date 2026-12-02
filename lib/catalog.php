@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/../config/conexao.php';
 require_once __DIR__ . '/product-uploads.php';
+require_once __DIR__ . '/storefront-routes.php';
 
 function catalogImageUrl(string $reference, string $siteRoot): ?string {
     $reference = trim($reference);
@@ -103,26 +104,48 @@ function catalogProducts(string $siteRoot, ?PDO $db = null): array {
     return array_map(function ($row) use ($siteRoot) {
         $item = json_decode($row['data'], true);
         $item['id'] = (int) $row['id'];
+        $item['url'] = storefrontProductUrl($siteRoot, (string) ($item['name'] ?? ''), $item['id']);
         $item['fallbackImages'] = catalogBundledProductImages($item, $siteRoot);
         $item['images'] = catalogProductImages($item, $siteRoot, $item['fallbackImages']);
         return $item;
     }, $rows);
 }
 
-function storefrontCatalogJson(string $siteRoot): ?string
+function storefrontCatalog(string $siteRoot): ?array
 {
     try {
-        return json_encode(
-            catalogProducts(rtrim($siteRoot, '/\\')),
-            JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR
-        );
+        return catalogProducts(rtrim($siteRoot, '/\\'));
     } catch (PDOException | JsonException $error) {
         error_log('Storefront catalog error: ' . $error->getMessage());
         return null;
     }
 }
 
+function encodeStorefrontCatalog(?array $products): ?string
+{
+    if ($products === null) return null;
+    try {
+        return json_encode(
+            $products,
+            JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR
+        );
+    } catch (JsonException $error) {
+        error_log('Storefront catalog error: ' . $error->getMessage());
+        return null;
+    }
+}
+
+function storefrontCatalogJson(string $siteRoot): ?string
+{
+    return encodeStorefrontCatalog(storefrontCatalog($siteRoot));
+}
+
 function renderStorefrontCatalog(string $siteRoot): void
 {
-    echo '<script>const PRODUCTS = ' . (storefrontCatalogJson($siteRoot) ?? 'null') . ';</script>';
+    renderStorefrontCatalogProducts(storefrontCatalog($siteRoot));
+}
+
+function renderStorefrontCatalogProducts(?array $products): void
+{
+    echo '<script>const PRODUCTS = ' . (encodeStorefrontCatalog($products) ?? 'null') . ';</script>';
 }

@@ -32,6 +32,6 @@
         </div>
     </main>
 
-    <script src="../assets/js/form-format.js?v=storefront-shared-1"></script><script src="../assets/js/contact.js?v=storefront-shared-1"></script>
+    <script src="<?= storefrontUrl('assets/js/form-format.js?v=storefront-shared-1') ?>"></script><script src="<?= storefrontUrl('assets/js/contact.js?v=storefront-shared-1') ?>"></script>
     <?php renderStorefrontScripts(); ?></body>
 </html>

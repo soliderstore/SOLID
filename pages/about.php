@@ -32,7 +32,7 @@
             <div class="value"><h3 data-site-edit="about-27">Qualidade</h3><p data-site-edit="about-28">Peças desenvolvidas para durar, acompanhar e representar você.</p></div>
             <div class="value"><h3 data-site-edit="about-29">Identidade</h3><p data-site-edit="about-30">Menos excesso, mais propósito para quem não vive apenas de tendências.</p></div>
         </div></section>
-        <section class="about-cta"><div class="container"><h2 data-site-edit="about-31">Faça parte da SØLID.</h2><a href="shop.php" class="btn-primary" data-site-edit="about-32">Conheça a coleção</a></div></section>
+        <section class="about-cta"><div class="container"><h2 data-site-edit="about-31">Faça parte da SØLID.</h2><a href="<?= storefrontPageUrl('shop') ?>" class="btn-primary" data-site-edit="about-32">Conheça a coleção</a></div></section>
     </main>
     <footer class="footer"></footer>
     <?php renderStorefrontScripts(); ?></body>

@@ -6,11 +6,12 @@ session_start(['cookie_httponly' => true, 'cookie_samesite' => 'Lax',
 header('Cache-Control: no-store');
 header('Referrer-Policy: no-referrer');
 require_once __DIR__ . '/../config/conexao.php';
+require_once __DIR__ . '/../lib/storefront-routes.php';
 
 function googleFailure(string $reason): never
 {
     unset($_SESSION['google_oauth']);
-    header('Location: ../pages/login.php?' . http_build_query(['google_error' => $reason,
+    header('Location: ' . storefrontPageUrl('login') . '?' . http_build_query(['google_error' => $reason,
         'next' => $_SESSION['google_next'] ?? 'profile']));
     exit;
 }
@@ -101,9 +102,9 @@ try {
     }
     session_regenerate_id(true);
     $_SESSION['user_id'] = (int)$userId;
-    $destination = ($_SESSION['google_next'] ?? '') === 'checkout' ? 'checkout.php' : 'profile.php';
+    $destination = ($_SESSION['google_next'] ?? '') === 'checkout' ? 'checkout' : 'profile';
     unset($_SESSION['google_next']);
-    header('Location: ../pages/login.php?google_login=1&next=' . ($destination === 'checkout.php' ? 'checkout' : 'profile'));
+    header('Location: ' . storefrontPageUrl('login') . '?google_login=1&next=' . $destination);
     exit;
 } catch (Throwable $error) {
     if (isset($db) && $db->inTransaction()) $db->rollBack();

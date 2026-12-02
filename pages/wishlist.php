@@ -18,6 +18,6 @@
     </main>
     <footer class="footer"><div class="copyright">© 2026 SØLID. Todos os direitos reservados.</div></footer>
     <?php renderStorefrontCatalogScripts(); ?>
-<script src="../assets/js/wishlist.js?v=storefront-shared-1"></script>
+<script src="<?= storefrontUrl('assets/js/wishlist.js?v=public-routes-1') ?>"></script>
     <?php renderStorefrontScripts(); ?></body>
 </html>

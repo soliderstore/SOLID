@@ -16,7 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     <i class="fa-regular fa-heart"></i>
                     <h2>Sua lista de desejos está vazia</h2>
                     <p>Salve seus produtos favoritos para encontrá-los facilmente depois.</p>
-                    <a href="shop.php" class="btn-primary">Conhecer produtos</a>
+                    <a href="${solidStorefront.pages.shop}" class="btn-primary">Conhecer produtos</a>
                 </div>`;
             return;
         }

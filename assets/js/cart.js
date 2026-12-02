@@ -14,7 +14,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const applyCouponButton = document.getElementById("apply-coupon");
     const couponMessage = document.getElementById("coupon-message");
     const validCoupon = "SOLID10";
-    const apiUrl = "../api/account.php";
+    const apiUrl = `${solidStorefront.root}api/account.php`;
     const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
     const continueLink = document.querySelector('#cart-continue');
     const checkoutBar = document.querySelector('.cart-checkout-bar');
@@ -113,7 +113,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     <span>SEU CARRINHO</span>
                     <h2>Ainda não há produtos por aqui.</h2>
                     <p>Descubra peças feitas para acompanhar sua identidade e escolha a sua favorita.</p>
-                    <a href="shop.php" class="btn-primary">Explorar a coleção <i class="fa-solid fa-arrow-right"></i></a>
+                    <a href="${solidStorefront.pages.shop}" class="btn-primary">Explorar a coleção <i class="fa-solid fa-arrow-right"></i></a>
                 </div>`;
             summary.style.display = "none";
             return;

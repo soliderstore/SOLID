@@ -9,12 +9,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Street Cristã | SØLID</title>
+    <?php renderStorefrontRouteConfig(); ?>
 
-    <link rel="stylesheet" href="../assets/css/reset.css">
-    <link rel="stylesheet" href="../assets/css/variables.css">
-    <link rel="stylesheet" href="../assets/css/style.css?v=storefront-37">
-    <link rel="stylesheet" href="../assets/css/responsive.css">
-    <link rel="stylesheet" href="../assets/css/pages/collections.css">
+    <link rel="stylesheet" href="<?= storefrontUrl('assets/css/reset.css') ?>">
+    <link rel="stylesheet" href="<?= storefrontUrl('assets/css/variables.css') ?>">
+    <link rel="stylesheet" href="<?= storefrontUrl('assets/css/style.css?v=storefront-37') ?>">
+    <link rel="stylesheet" href="<?= storefrontUrl('assets/css/responsive.css') ?>">
+    <link rel="stylesheet" href="<?= storefrontUrl('assets/css/pages/collections.css') ?>">
 
 </head>
 
@@ -64,7 +65,7 @@
 
                     </a>
 
-                    <a href="shop.php" class="btn-secondary" data-site-edit="collections-5">
+                    <a href="<?= storefrontPageUrl('shop') ?>" class="btn-secondary" data-site-edit="collections-5">
 
                         Comprar
 
@@ -76,7 +77,7 @@
 
             <div class="collections-right">
 
-                <img src="../assets/images/products/F1.jpeg"
+                <img src="<?= storefrontUrl('assets/images/products/F1.jpeg') ?>"
                     alt="Street Cristã" data-site-edit="collections-6">
 
             </div>
@@ -113,7 +114,7 @@
 
                 <div class="collection-image">
 
-                    <img src="../assets/images/products/F1.jpeg"
+                    <img src="<?= storefrontUrl('assets/images/products/F1.jpeg') ?>"
                         alt="Street Cristã" data-site-edit="collections-9">
 
                 </div>
@@ -150,7 +151,7 @@
 
                         </span>
 
-                        <a href="shop.php"
+                        <a href="<?= storefrontPageUrl('shop') ?>"
                             class="btn-primary" data-site-edit="collections-14">
 
                             Ver Produtos
@@ -174,7 +175,7 @@
 
         <div class="featured-image">
 
-            <img src="../assets/images/products/F2.jpeg"
+            <img src="<?= storefrontUrl('assets/images/products/F2.jpeg') ?>"
                 alt="Street Cristã" data-site-edit="collections-15">
 
         </div>
@@ -285,7 +286,7 @@
 
     </p>
 
-    <a href="shop.php"
+    <a href="<?= storefrontPageUrl('shop') ?>"
 
         class="btn-primary" data-site-edit="collections-28">
 
@@ -358,8 +359,8 @@
 
 
 
-<script src="../assets/js/collections.js"></script>
-<script src="../assets/js/newsletter.js"></script>
+<script src="<?= storefrontUrl('assets/js/collections.js') ?>"></script>
+<script src="<?= storefrontUrl('assets/js/newsletter.js?v=public-routes-1') ?>"></script>
 <?php renderStorefrontScripts(); ?></body>
 
 </html>

@@ -4,5 +4,10 @@ RewriteEngine On
 
 RewriteRule ^config/(?:conexao|database\.local)\.php(?:/|$) - [F,NC,L]
 RewriteRule ^$ index.php [L]
-RewriteRule ^index\.html$ index.php [R=302,L]
+RewriteCond %{THE_REQUEST} \s/+[^?\s]*index\.php[?\s] [NC]
+RewriteRule ^index\.php$ storefront.php [L,NC]
+RewriteRule ^index\.html$ storefront.php [L,NC]
+RewriteRule ^(?:pages/)?(?:about|cart|checkout|collections|contact|login|product|profile|register|shop|wishlist)\.(?:php|html)$ storefront.php [L,NC]
+RewriteRule ^(?:shop|sobre|colecoes|contato|carrinho|finalizar-compra|favoritos|entrar|cadastro|minha-conta)/?$ storefront.php [L]
+RewriteRule ^[a-z0-9-]+/p/[a-f0-9]{16}/?$ storefront.php [L,NC]
 RewriteRule ^pages/(.+)\.html$ pages/$1.php [R=302,L]
