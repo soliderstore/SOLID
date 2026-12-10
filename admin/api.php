@@ -51,6 +51,6 @@ try{
  $products = catalogProducts($siteRoot, $db);
  $latest=(int)$db->query('SELECT COALESCE(MAX(id),0) FROM orders')->fetchColumn();
  $since=max(0,(int)($_GET['since']??$latest));$q=$db->prepare("SELECT id,code,customer,total_cents,origin FROM orders WHERE id>? AND status<>'deleted' ORDER BY id DESC LIMIT 20");$q->execute([$since]);$new=[];foreach($q as $r){$new[]=['id'=>$r['id'],'code'=>$r['code'],'name'=>json_decode($r['customer'],true)['name'],'total'=>$r['total_cents'],'origin'=>$r['origin']];}
- respond(['ok'=>true,'token'=>$token,'orders'=>$orders,'metrics'=>$metrics,'products'=>$products,'statuses'=>ADMIN_STATUSES,'payments'=>PAYMENT_STATUSES,'history'=>$history,'latest'=>$latest,'new'=>$new]);
+ respond(['ok'=>true,'token'=>$token,'orders'=>$orders,'metrics'=>$metrics,'products'=>$products,'statuses'=>ADMIN_STATUSES,'statusTransitions'=>ADMIN_STATUS_TRANSITIONS,'payments'=>PAYMENT_STATUSES,'history'=>$history,'latest'=>$latest,'new'=>$new]);
 }catch(PDOException $e){error_log($e->getMessage());respond(['ok'=>false,'message'=>'Banco indisponível. Verifique a conexão e a migração admin-pwa.sql.'],503);}
 catch(RuntimeException|JsonException $e){respond(['ok'=>false,'message'=>$e->getMessage()],422);}

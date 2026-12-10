@@ -5,6 +5,13 @@ require_once __DIR__ . '/admin-access.php';
 const ADMIN_STATUSES=['pending'=>'Pendente','confirmed'=>'Confirmado','preparing'=>'Em preparação','ready'=>'Pronto para envio','shipped'=>'Enviado','delivered'=>'Entregue','cancelled'=>'Cancelado'];
 const PAYMENT_STATUSES=['pending'=>'Pendente','paid'=>'Pago','failed'=>'Falhou','refunded'=>'Reembolsado'];
 const ORDER_RESERVED_STATUSES = ['pending', 'confirmed', 'preparing', 'ready'];
+const ADMIN_STATUS_TRANSITIONS = [
+ 'pending'=>['confirmed','preparing','ready','shipped','delivered','cancelled'],
+ 'confirmed'=>['preparing','ready','shipped','delivered','cancelled'],
+ 'preparing'=>['ready','shipped','delivered','cancelled'],
+ 'ready'=>['shipped','delivered','cancelled'],
+ 'shipped'=>['delivered'], 'delivered'=>[], 'cancelled'=>[],
+];
 
 function releaseOrderStock(PDO $db, string $orderItems): void
 {
@@ -66,8 +73,7 @@ function adminUpdateOrder(PDO $db,int $id,int $actor,array $data): void {
  if(isset($data['revision'])&&(int)$data['revision']!==(int)$o['revision'])throw new RuntimeException('Pedido alterado. Atualize e tente novamente.');
  $status=(string)($data['status']??$o['status']);$payment=(string)($data['payment_status']??$o['payment_status']);
  if(!isset(ADMIN_STATUSES[$status])||!isset(PAYMENT_STATUSES[$payment]))throw new RuntimeException('Status inválido.');
- $next=['pending'=>['confirmed','cancelled'],'confirmed'=>['preparing','cancelled'],'preparing'=>['ready','cancelled'],'ready'=>['shipped','cancelled'],'shipped'=>['delivered'],'delivered'=>[],'cancelled'=>[]];
- if($status!==$o['status']&&!in_array($status,$next[$o['status']]??[],true))throw new RuntimeException('Essa mudança de status não é permitida.');
+ if($status!==$o['status']&&!in_array($status,ADMIN_STATUS_TRANSITIONS[$o['status']]??[],true))throw new RuntimeException('Essa mudança de status não é permitida.');
  if($status==='cancelled'&&$o['status']!=='cancelled'){
  if(empty($data['confirm_cancel']))throw new RuntimeException('Confirme o cancelamento.');
  releaseOrderStock($db, $o['items']);
